@@ -71,7 +71,7 @@ function paginaDeSaida(destino, id, origem, extra) {
   s.onload = function(){
     try {
       if (window.himetrica && typeof window.himetrica.track === 'function') {
-        window.himetrica.track('clique_oferta', PROPS);
+        window.himetrica.track('clique_no_link', PROPS);
       }
     } catch (e) {}
     setTimeout(vai, 350);   // da tempo do evento sair; teto duro abaixo cobre o resto

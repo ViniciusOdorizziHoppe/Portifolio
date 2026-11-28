@@ -113,14 +113,6 @@ function toast(txt) {
   el._t = setTimeout(() => el.classList.remove('on'), 2200);
 }
 
-function track(nome, props) {
-  try {
-    if (window.himetrica && typeof window.himetrica.track === 'function') {
-      window.himetrica.track(nome, props || {});
-    }
-  } catch (e) {}
-}
-
 // Mudança diária: mesma lista, ordem diferente a cada dia.
 // O seed é a data (AAAAMM DD), então o embaralhado é estável dentro do dia.
 function embaralha(itens, seed) {
@@ -207,7 +199,6 @@ async function acaoCopiar(o, botao) {
     botao.textContent = 'texto copiado!';
     botao.classList.add('feito');
     toast('texto pronto — anexa a foto no WhatsApp');
-    track('copiar_oferta', { id: o.id, nicho: o.nicho, preco: o.preco });
     setTimeout(() => { botao.textContent = original; botao.classList.remove('feito'); botao.disabled = false; }, 2000);
   } catch (e) {
     botao.textContent = original;
@@ -237,7 +228,6 @@ async function acaoEnviar(o, botao) {
       botao.textContent = 'enviado!';
       botao.classList.add('feito');
       toast('escolheu o grupo, foi com foto');
-      track('enviar_grupo', { id: o.id, nicho: o.nicho, preco: o.preco });
     } else {
       await copiar(texto);
       toast('navegador sem compartilhar: texto copiado, baixa a foto no "Baixar foto"');
@@ -339,7 +329,6 @@ document.getElementById('chips').addEventListener('click', (ev) => {
   document.querySelectorAll('.chip').forEach((b) => {
     b.setAttribute('aria-pressed', b === c ? 'true' : 'false');
   });
-  track('filtro_vitrine', { filtro: state.filtro });
   render();
 });
 
