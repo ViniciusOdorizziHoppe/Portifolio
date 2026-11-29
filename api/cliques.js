@@ -34,6 +34,34 @@ export default async function handler(req, res) {
     }
   }
 
+  // ?membros=1 → membros do grupo por dia (o Vercel deste projeto já está no
+  // limite de 12 funções, então essa rota mora aqui em vez de um arquivo novo).
+  if (req.query.membros) {
+    const dia = String(req.query.dia || '').replace(/[^0-9-]/g, '').slice(0, 10);
+    const n = Number(req.query.n);
+    const escrevendo = req.method === 'POST' && /^\d{4}-\d{2}-\d{2}$/.test(dia) && isFinite(n) && n >= 0;
+    const alvo = `${BASE}/api/membros${escrevendo ? `?dia=${dia}&n=${Math.round(n)}` : ''}`;
+    try {
+      const rm = await fetch(alvo, {
+        method: escrevendo ? 'POST' : 'GET',
+        headers: { 'user-agent': 'hermes-painel-grupo/1.0' },
+        signal: AbortSignal.timeout(10000),
+      });
+      const textoM = await rm.text();
+      res.statusCode = rm.status;
+      res.setHeader('content-type', 'application/json; charset=utf-8');
+      res.setHeader('cache-control', 'no-store');
+      return res.end(textoM);
+    } catch (e) {
+      res.statusCode = 502;
+      res.setHeader('content-type', 'application/json; charset=utf-8');
+      return res.end(JSON.stringify({
+        erro: 'não consegui falar com a VPS agora',
+        detalhe: String((e && e.message) || e),
+      }));
+    }
+  }
+
   try {
     const r = await fetch(`${BASE}/api/cliques?dias=${dias}`, {
       headers: { 'user-agent': 'hermes-cliques/1.0' },

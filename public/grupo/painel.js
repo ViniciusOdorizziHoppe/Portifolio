@@ -115,7 +115,7 @@
   // membros ficam no servidor (membros.json na VPS), com copia local de reserva:
   // assim o numero digitado no celular aparece tambem no computador.
   function puxaMembros() {
-    return fetch('/api/membros', { cache: 'no-store' })
+    return fetch('/api/cliques?membros=1', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.membros) return;
@@ -139,7 +139,7 @@
     salva(mapaMembros);
     render();
     if (valido) {
-      fetch('/api/membros?dia=' + hoje + '&n=' + v, { method: 'POST' }).catch(function () {});
+      fetch('/api/cliques?membros=1&dia=' + hoje + '&n=' + v, { method: 'POST' }).catch(function () {});
     }
   });
   raiz.querySelector('#pg-dica-membros').textContent = 'salvo no seu aparelho · ' + curto(hoje);
