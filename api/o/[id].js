@@ -23,6 +23,54 @@ const NAO_E_GENTE = /(bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegr
 
 const TETO_LINK_MS = 3500;
 
+// Manda o clique pro Himetrica pelo SERVIDOR, não pelo navegador.
+// Motivo: o tracker manda o pageview 300 ms depois de carregar e só então libera
+// a fila de eventos — o redirecionamento pra Shopee matava o clique_no_link na
+// maioria das vezes. Server-side sai 1 evento por clique, sempre.
+const API_HIMETRICA = 'https://app.himetrica.com/api/t/ce';
+
+function idDoVisitante(req) {
+  const cookie = String(req.headers.cookie || '');
+  const achado = /(?:^|;\s*)hm_vid=([^;]+)/.exec(cookie);
+  if (achado && achado[1]) return decodeURIComponent(achado[1]).slice(0, 80);
+  // sem cookie (quem nunca visitou o site): id estável por ip + navegador,
+  // pra "pessoas diferentes" continuar fazendo sentido sem guardar o IP.
+  const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0] || req.headers['x-real-ip'] || '').trim();
+  const ua = String(req.headers['user-agent'] || '');
+  let h = 0;
+  const base = ip + '|' + ua;
+  for (let i = 0; i < base.length; i += 1) h = (Math.imul(h, 31) + base.charCodeAt(i)) | 0;
+  return 'srv_' + (h >>> 0).toString(36);
+}
+
+async function mandaCliqueHimetrica(req, dados) {
+  const visitante = idDoVisitante(req);
+  const dia = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+  const corpo = {
+    visitorId: visitante,
+    sessionId: visitante + '-' + dia,
+    eventName: 'clique_no_link',
+    properties: { id: dados.id, origem: dados.origem, pagina: dados.pag },
+    path: '/o/' + dados.id,
+    hostname: String(req.headers.host || 'www.viniciusodorizzi.com'),
+    title: 'Clique no link da oferta',
+    queryString: '?o=' + dados.origem,
+    referrer: String(req.headers.referer || ''),
+  };
+  try {
+    await fetch(API_HIMETRICA, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': CHAVE_HIMETRICA,
+        origin: 'https://www.viniciusodorizzi.com',
+      },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch (e) { /* o contador próprio já registrou; aqui é só a visualização */ }
+}
+
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -70,9 +118,8 @@ function paginaDeSaida(destino, id, origem, extra) {
   s.async = true;
   s.onload = function(){
     try {
-      if (window.himetrica && typeof window.himetrica.track === 'function') {
-        window.himetrica.track('clique_no_link', PROPS);
-      }
+      // o clique_no_link quem manda agora é o servidor (não erra o tempo).
+      // Aqui fica só o pageview do tracker, que registra a visita na saida.
     } catch (e) {}
     setTimeout(vai, 350);   // da tempo do evento sair; teto duro abaixo cobre o resto
   };
@@ -149,16 +196,16 @@ export default async function handler(req, res) {
   const pareceGente = doGrupo ? humano : humano && veioDaPagina;
 
   if (pareceGente) {
+    const contaNoServidor = () => fetch(`${BASE}/api/clique?id=${id}&o=${origem}&p=${pag}`, {
+      signal: AbortSignal.timeout(4000),
+    }).catch(() => {});
+    const mandaEvento = () => mandaCliqueHimetrica(req, { id, origem, pag });
     try {
-      waitUntil(
-        fetch(`${BASE}/api/clique?id=${id}&o=${origem}&p=${pag}`, {
-          signal: AbortSignal.timeout(4000),
-        }).catch(() => {}),
-      );
+      waitUntil(contaNoServidor());
+      waitUntil(mandaEvento());
     } catch (e) {
-      fetch(`${BASE}/api/clique?id=${id}&o=${origem}&p=${pag}`, {
-        signal: AbortSignal.timeout(4000),
-      }).catch(() => {});
+      contaNoServidor();
+      mandaEvento();
     }
   }
 
