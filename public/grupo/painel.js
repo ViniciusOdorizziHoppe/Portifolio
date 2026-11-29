@@ -112,16 +112,39 @@
       + (ant ? 'Variação de ' + (pct > 0 ? '+' : '') + pct.toFixed(0) + '%.' : '');
   }
 
+  // membros ficam no servidor (membros.json na VPS), com copia local de reserva:
+  // assim o numero digitado no celular aparece tambem no computador.
+  function puxaMembros() {
+    return fetch('/api/membros', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.membros) return;
+        Object.keys(j.membros).forEach(function (d) { mapaMembros[d] = j.membros[d]; });
+        salva(mapaMembros);
+        if (!document.activeElement || document.activeElement.id !== 'pg-in-membros') {
+          campo.value = mapaMembros[hoje] != null ? mapaMembros[hoje] : '';
+        }
+        render();
+      })
+      .catch(function () { /* sem servidor, vale o que esta no aparelho */ });
+  }
+
   var campo = raiz.querySelector('#pg-in-membros');
   campo.value = mapaMembros[hoje] != null ? mapaMembros[hoje] : '';
   campo.addEventListener('input', function () {
     var v = parseInt(campo.value, 10);
-    if (isFinite(v) && v >= 0) mapaMembros[hoje] = v;
+    var valido = isFinite(v) && v >= 0;
+    if (valido) mapaMembros[hoje] = v;
     else delete mapaMembros[hoje];
     salva(mapaMembros);
     render();
+    if (valido) {
+      fetch('/api/membros?dia=' + hoje + '&n=' + v, { method: 'POST' }).catch(function () {});
+    }
   });
   raiz.querySelector('#pg-dica-membros').textContent = 'salvo no seu aparelho · ' + curto(hoje);
+
+  puxaMembros();
 
   fetch('/api/cliques?serie=1&dias=365', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
