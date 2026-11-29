@@ -119,7 +119,7 @@
   });
   raiz.querySelector('#pg-dica-membros').textContent = 'salvo no seu aparelho · ' + curto(hoje);
 
-  fetch('/api/cliques-dia?dias=365', { cache: 'no-store' })
+  fetch('/api/cliques?serie=1&dias=365', { cache: 'no-store' })
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(function (j) {
       dados = j;
