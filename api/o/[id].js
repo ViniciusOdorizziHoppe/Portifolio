@@ -27,7 +27,7 @@ const TETO_LINK_MS = 3500;
 // Motivo: o tracker manda o pageview 300 ms depois de carregar e só então libera
 // a fila de eventos — o redirecionamento pra Shopee matava o clique_no_link na
 // maioria das vezes. Server-side sai 1 evento por clique, sempre.
-const API_HIMETRICA = 'https://app.himetrica.com/api/t/ce';
+const API_HIMETRICA = 'https://app.himetrica.com/api/t';
 
 function idDoVisitante(req) {
   const cookie = String(req.headers.cookie || '');
@@ -43,22 +43,9 @@ function idDoVisitante(req) {
   return 'srv_' + (h >>> 0).toString(36);
 }
 
-async function mandaCliqueHimetrica(req, dados) {
-  const visitante = idDoVisitante(req);
-  const dia = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
-  const corpo = {
-    visitorId: visitante,
-    sessionId: visitante + '-' + dia,
-    eventName: 'clique_no_link',
-    properties: { id: dados.id, origem: dados.origem, pagina: dados.pag },
-    path: '/o/' + dados.id,
-    hostname: String(req.headers.host || 'www.viniciusodorizzi.com'),
-    title: 'Clique no link da oferta',
-    queryString: '?o=' + dados.origem,
-    referrer: String(req.headers.referer || ''),
-  };
+async function postHimetrica(caminho, corpo) {
   try {
-    await fetch(API_HIMETRICA, {
+    const r = await fetch(API_HIMETRICA + caminho, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -66,9 +53,50 @@ async function mandaCliqueHimetrica(req, dados) {
         origin: 'https://www.viniciusodorizzi.com',
       },
       body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(5000),
+    });
+    const texto = (await r.text()).slice(0, 120).replace(/\s+/g, ' ');
+    return { status: r.status, corpo: texto };
+  } catch (e) {
+    return { status: 0, corpo: String((e && e.message) || e).slice(0, 120) };
+  }
+}
+
+// Manda visita + evento pelo servidor, com o MESMO visitante/sessao nos dois,
+// senao o Himetrica recebe um evento orfao (sem sessao) e nao mostra no painel.
+async function mandaCliqueHimetrica(req, dados) {
+  const visitante = idDoVisitante(req);
+  const dia = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+  const sessao = visitante + '-' + dia;
+  const base = {
+    visitorId: visitante,
+    sessionId: sessao,
+    path: '/o/' + dados.id,
+    hostname: String(req.headers.host || 'www.viniciusodorizzi.com'),
+    title: 'Clique no link da oferta',
+    queryString: '?o=' + dados.origem,
+    referrer: String(req.headers.referer || ''),
+  };
+
+  const pv = await postHimetrica('/e', Object.assign({}, base, {
+    pageViewId: 'pv' + Date.now().toString(36),
+    screenWidth: 390,
+    screenHeight: 844,
+  }));
+
+  const ev = await postHimetrica('/ce', Object.assign({}, base, {
+    eventName: 'clique_no_link',
+    properties: { id: dados.id, origem: dados.origem, pagina: dados.pag },
+  }));
+
+  // deixa o resultado no VPS pra dar pra conferir o que o Himetrica respondeu
+  try {
+    await fetch(`${BASE}/api/hm-log?pv=${pv.status}&ev=${ev.status}`
+      + `&v=${encodeURIComponent(visitante)}`
+      + `&b=${encodeURIComponent('pv:' + pv.corpo + ' | ev:' + ev.corpo)}`, {
       signal: AbortSignal.timeout(4000),
     });
-  } catch (e) { /* o contador próprio já registrou; aqui é só a visualização */ }
+  } catch (e) { /* diagnostico nao pode quebrar o clique */ }
 }
 
 function esc(s) {
@@ -78,8 +106,8 @@ function esc(s) {
 }
 
 function paginaDeSaida(destino, id, origem, extra) {
-  const props = JSON.stringify(Object.assign({ id: id, origem: origem }, extra || {}))
-    .replace(/</g, '\\u003c');
+  // A visita e o evento saem do servidor (mandaCliqueHimetrica), entao esta
+  // pagina nao carrega mais tracker: abre e ja manda pra Shopee.
   const alvo = JSON.stringify(destino).replace(/</g, '\\u003c');
 
   return `<!doctype html>
@@ -88,7 +116,6 @@ function paginaDeSaida(destino, id, origem, extra) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Abrindo a oferta…</title>
-<link rel="preconnect" href="https://cdn.himetrica.com" crossorigin>
 <style>
  html,body{margin:0;height:100%;background:#fbfbfa;color:#1d1d22;
    font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
@@ -104,33 +131,9 @@ function paginaDeSaida(destino, id, origem, extra) {
 <script>
 (function(){
   var DESTINO = ${alvo};
-  var PROPS = ${props};
-  var foi = false;
-  function vai(){ if (foi) return; foi = true; location.replace(DESTINO); }
-
-  // se o destino for invalido, nao prende ninguem aqui
-  if (!DESTINO || DESTINO.indexOf('http') !== 0) { vai(); return; }
-
-  // Himetrica: registra a visita e dispara o evento do produto.
-  var s = document.createElement('script');
-  s.src = 'https://cdn.himetrica.com/tracker.js';
-  s.setAttribute('data-api-key', '${CHAVE_HIMETRICA}');
-  s.async = true;
-  s.onload = function(){
-    try {
-      // o clique_no_link quem manda agora é o servidor (não erra o tempo).
-      // Aqui fica só o pageview do tracker, que registra a visita na saida.
-    } catch (e) {}
-    setTimeout(vai, 350);   // da tempo do evento sair; teto duro abaixo cobre o resto
-  };
-  s.onerror = vai;
-  document.head.appendChild(s);
-
-  // teto duro: se o tracker demorar, a oferta abre do mesmo jeito
-  setTimeout(vai, 1200);
-
-  // quem tocou no link ja pode ir sem esperar, se quiser
+  function vai(){ if (!DESTINO || DESTINO.indexOf('http') !== 0) return; location.replace(DESTINO); }
   document.addEventListener('click', vai);
+  setTimeout(vai, 60);
 })();
 </script>
 </head><body>
