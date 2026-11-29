@@ -43,14 +43,6 @@
       "destination": "/oferta/index.html"
     },
     {
-      "source": "/grupo",
-      "destination": "/grupo/index.html"
-    },
-    {
-      "source": "/grupo/",
-      "destination": "/grupo/index.html"
-    },
-    {
       "source": "/achadinho",
       "destination": "/achadinho/index.html"
     },
