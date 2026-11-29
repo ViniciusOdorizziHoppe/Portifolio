@@ -1,0 +1,43 @@
+/* Painel grupo × cliques — usado em /grupo e dentro de /oferta. */
+.pg-painel{
+  --amarelo:#f5c518; --tinta:#141418; --papel:#fbfbfa; --linha:#e6e6e2;
+  --cinza:#6b6b76; --verde:#127a4a; --vermelho:#b3261e;
+  color:var(--tinta); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+.pg-painel *{box-sizing:border-box}
+.pg-wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+.pg-painel h1{font-size:20px;letter-spacing:-.3px;margin:0 0 2px}
+.pg-painel h1 i{font-style:normal;background:var(--amarelo);padding:0 5px;border-radius:3px}
+.pg-painel .pg-sub{color:var(--cinza);font-size:12.5px;margin:0 0 16px}
+.pg-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.pg-card{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:10px 11px}
+.pg-card b{display:block;font-size:22px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.pg-card span{display:block;font-size:11px;color:var(--cinza);text-transform:uppercase;letter-spacing:.4px}
+.pg-card.amarelo{background:var(--amarelo);border-color:var(--amarelo)}
+.pg-card.amarelo span{color:#4a3c00}
+.pg-caixa{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:12px;margin-bottom:14px}
+.pg-caixa h2{font-size:13px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.5px;color:var(--cinza)}
+.pg-membro{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pg-membro label{font-size:13px;color:var(--cinza)}
+.pg-membro input{width:96px;font:inherit;font-size:18px;font-weight:700;padding:6px 8px;border:1px solid var(--linha);
+  border-radius:8px;background:#fdfdfc;font-variant-numeric:tabular-nums}
+.pg-membro input:focus{outline:2px solid var(--amarelo);border-color:var(--amarelo)}
+.pg-membro .pg-dica{font-size:11.5px;color:var(--cinza)}
+.pg-grafico{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:4px}
+.pg-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.pg-barra{width:100%;background:var(--amarelo);border-radius:3px 3px 0 0;min-height:2px;transition:height .3s}
+.pg-barra.zero{background:var(--linha)}
+.pg-col em{font-size:9.5px;color:var(--cinza);font-style:normal;white-space:nowrap}
+.pg-col b{font-size:10px;font-variant-numeric:tabular-nums}
+.pg-painel table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.pg-painel th,.pg-painel td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--linha);font-size:13px}
+.pg-painel th{font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--cinza);font-weight:600}
+.pg-painel th:first-child,.pg-painel td:first-child{text-align:left}
+.pg-painel td.pos{color:var(--verde);font-weight:600}
+.pg-painel td.neg{color:var(--vermelho);font-weight:600}
+.pg-painel td.mudo{color:#c3c3bd}
+.pg-veredito{border-left:4px solid var(--amarelo);padding:8px 0 8px 12px;font-size:13.5px}
+.pg-veredito b{display:block;font-size:15px;margin-bottom:2px}
+.pg-rodape{color:var(--cinza);font-size:11.5px;margin-top:14px;line-height:1.5}
+.pg-erro{background:#fff3f2;border:1px solid #f3c9c4;color:var(--vermelho);padding:10px;border-radius:8px;font-size:13px}
+@media(max-width:420px){.pg-cards{grid-template-columns:1fr 1fr}.pg-card b{font-size:19px}}

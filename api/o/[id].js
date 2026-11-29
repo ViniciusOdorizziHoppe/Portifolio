@@ -138,11 +138,15 @@ export default async function handler(req, res) {
   }
 
   // Contar DEPOIS de responder, em background.
-  // Só conta quem veio de um card da página (Referer nosso).
+  // Card da página: exige Referer nosso, senão é acesso solto.
+  // Link do grupo (?o=wa): o WhatsApp NUNCA manda Referer — antes disso o
+  // clique do grupo caía num buraco e só existia no Himetrica. Aqui ele passa
+  // a ser contado no nosso próprio log, que é o que dá histórico por dia.
   const ua = String(req.headers['user-agent'] || '');
   const referer = String(req.headers.referer || req.headers.referrer || '');
   const veioDaPagina = /viniciusodorizzi\.com|localhost|127\.0\.0\.1/.test(referer);
-  const pareceGente = req.method === 'GET' && ua.length > 20 && !NAO_E_GENTE.test(ua) && veioDaPagina;
+  const humano = req.method === 'GET' && ua.length > 20 && !NAO_E_GENTE.test(ua);
+  const pareceGente = doGrupo ? humano : humano && veioDaPagina;
 
   if (pareceGente) {
     try {

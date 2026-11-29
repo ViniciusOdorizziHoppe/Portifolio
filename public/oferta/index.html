@@ -69,6 +69,7 @@
     opacity:0;pointer-events:none;transition:opacity .18s, transform .18s;z-index:50;max-width:90vw}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
+<link rel="stylesheet" href="/grupo/painel.css">
 </head>
 <body>
 
@@ -374,5 +375,56 @@ async function carregar() {
 
 carregar();
 </script>
+
+<!-- Cópia do painel do grupo (a versão cheia fica em /grupo).
+     Mesmo CSS e mesmo JS: os dois leem /api/cliques-dia e o mesmo localStorage,
+     então o número de membros digitado aqui aparece lá e vice-versa. -->
+<details style="max-width:620px;margin:6px auto 40px;padding:0 16px">
+  <summary style="cursor:pointer;font-weight:800;list-style:none;background:#fff;border:1px solid #e6e6ea;border-radius:10px;padding:12px 14px;font-size:14px">
+    📊 Painel do grupo &middot; cliques &times; membros
+  </summary>
+  <div class="pg-painel" id="pg-painel">
+    <div class="pg-wrap" style="padding:16px 0 0">
+      <h1>Grupo <i>×</i> cliques</h1>
+      <p class="pg-sub">Clique vem do servidor. Membros você digita uma vez por dia.</p>
+
+      <div class="pg-cards">
+        <div class="pg-card amarelo"><b id="pg-membros">–</b><span>membros</span></div>
+        <div class="pg-card"><b id="pg-cliques">–</b><span>cliques hoje</span></div>
+        <div class="pg-card"><b id="pg-taxa">–</b><span>cliques / membro</span></div>
+      </div>
+
+      <div class="pg-caixa">
+        <h2>Membros do grupo hoje</h2>
+        <div class="pg-membro">
+          <input id="pg-in-membros" type="number" inputmode="numeric" min="0" step="1" placeholder="39">
+          <span class="pg-dica" id="pg-dica-membros"></span>
+        </div>
+      </div>
+
+      <div class="pg-caixa">
+        <h2>Cliques por dia (do grupo)</h2>
+        <div class="pg-grafico" id="pg-grafico"></div>
+      </div>
+
+      <div class="pg-caixa">
+        <h2>Dia a dia</h2>
+        <table>
+          <thead><tr><th>Dia</th><th>Membros</th><th>Cliques</th><th>Clique/membro</th><th>Variação</th></tr></thead>
+          <tbody id="pg-corpo"></tbody>
+        </table>
+      </div>
+
+      <div class="pg-caixa"><div class="pg-veredito" id="pg-veredito">Lendo os dados…</div></div>
+
+      <p class="pg-rodape">
+        Clique = alguém abriu um link do grupo e foi pra Shopee. Os cliques do site e da aba /oferta
+        entram no total, mas a comparação com membros usa só os do grupo.<br>
+        Se você não preencher um dia, o painel repete o número do último dia conhecido e marca com *.
+      </p>
+    </div>
+  </div>
+</details>
+<script src="/grupo/painel.js"></script>
 </body>
 </html>
