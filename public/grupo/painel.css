@@ -40,4 +40,9 @@
 .pg-veredito b{display:block;font-size:15px;margin-bottom:2px}
 .pg-rodape{color:var(--cinza);font-size:11.5px;margin-top:14px;line-height:1.5}
 .pg-erro{background:#fff3f2;border:1px solid #f3c9c4;color:var(--vermelho);padding:10px;border-radius:8px;font-size:13px}
-@media(max-width:420px){.pg-cards{grid-template-columns:1fr 1fr}.pg-card b{font-size:19px}}
+@media(max-width:420px){
+  .pg-cards{grid-template-columns:1fr 1fr}
+  .pg-card:last-child{grid-column:1/-1}
+  .pg-card b{font-size:19px}
+}
+.pg-vazio{color:var(--cinza);font-size:13px;padding:34px 0;text-align:center}

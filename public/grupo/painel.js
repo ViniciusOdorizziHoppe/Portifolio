@@ -58,7 +58,11 @@
 
     var ultimos = dias.slice(-10);
     var max = Math.max.apply(null, ultimos.map(function (d) { return (porDia[d] || {}).wa || 0; }).concat([1]));
-    raiz.querySelector('#pg-grafico').innerHTML = ultimos.map(function (d) {
+    var g = raiz.querySelector('#pg-grafico');
+    var nenhum = !ultimos.some(function (d) { return ((porDia[d] || {}).wa || 0) > 0; });
+    g.innerHTML = nenhum
+      ? '<div class="pg-vazio">Nenhum clique do grupo ainda. Assim que alguém abrir um link do grupo, a barra do dia aparece aqui.</div>'
+      : ultimos.map(function (d) {
       var v = (porDia[d] || {}).wa || 0;
       var alt = Math.round(v / max * 100);
       return '<div class="pg-col" title="' + curto(d) + ': ' + v + '">'
