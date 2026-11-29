@@ -71,7 +71,12 @@
         + '<em>' + curto(d) + '</em></div>';
     }).join('');
 
-    var linhas = dias.slice(-DIAS_TABELA).reverse();
+    // a tabela mostra todo dia que tenha clique OU numero de membros,
+    // senao o crescimento do grupo some nos dias sem clique
+    var diasTabela = Object.keys(porDia).concat(Object.keys(mapaMembros)).concat([hoje])
+      .filter(function (d, i, a) { return a.indexOf(d) === i; })
+      .sort();
+    var linhas = diasTabela.slice(-DIAS_TABELA).reverse();
     var anterior = null;
     var html = linhas.map(function (d) {
       var x = porDia[d] || { wa: 0, total: 0 };
@@ -142,7 +147,7 @@
       fetch('/api/cliques?membros=1&dia=' + hoje + '&n=' + v, { method: 'POST' }).catch(function () {});
     }
   });
-  raiz.querySelector('#pg-dica-membros').textContent = 'salvo no seu aparelho · ' + curto(hoje);
+  raiz.querySelector('#pg-dica-membros').textContent = 'salvo no servidor · ' + curto(hoje);
 
   puxaMembros();
 
