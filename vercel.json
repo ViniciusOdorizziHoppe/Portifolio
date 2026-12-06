@@ -23,6 +23,42 @@
   ],
   "rewrites": [
     {
+      "source": "/morph",
+      "destination": "/morph/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/morph/login/"
+    },
+    {
+      "source": "/app",
+      "destination": "/morph/app/"
+    },
+    {
+      "source": "/pricing",
+      "destination": "/morph/pricing/"
+    },
+    {
+      "source": "/perfil",
+      "destination": "/morph/perfil/"
+    },
+    {
+      "source": "/painel",
+      "destination": "/morph/painel/"
+    },
+    {
+      "source": "/comunidade",
+      "destination": "/morph/comunidade/"
+    },
+    {
+      "source": "/exemplos",
+      "destination": "/morph/exemplos/"
+    },
+    {
+      "source": "/afiliado",
+      "destination": "/morph/afiliado/"
+    },
+    {
       "source": "/o/:id",
       "destination": "/api/o/:id"
     },
@@ -160,6 +196,15 @@
     },
     {
       "source": "/cidade/vendor/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/morph/_next/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://morph-one-tan.vercel.app/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://morph-one-tan.vercel.app/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://morph-one-tan.vercel.app/en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://morph-one-tan.vercel.app/es"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://morph-one-tan.vercel.app/de"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://morph-one-tan.vercel.app/fr"/>
+    <xhtml:link rel="alternate" hreflang="it" href="https://morph-one-tan.vercel.app/it"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://morph-one-tan.vercel.app/"/>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://morph-one-tan.vercel.app/pricing</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://morph-one-tan.vercel.app/app</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

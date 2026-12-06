@@ -1,0 +1,8 @@
+# Morph AI — Robots.txt
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /painel
+Disallow: /admin-dashboard.html
+
+Sitemap: https://morph-one-tan.vercel.app/sitemap.xml
