@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+import { CONTATO } from '../conteudo'
 
 const LINKS = [
-  { rotulo: 'Sobre Mim', href: '#sobre-mim', id: 'sobre-mim' },
+  { rotulo: 'Sobre', href: '#sobre-mim', id: 'sobre-mim' },
   { rotulo: 'Trajetória', href: '#trajetoria', id: 'trajetoria' },
   { rotulo: 'Projetos', href: '#projetos', id: 'projetos' },
 ]
 
 /**
- * Menu fixo. Sobre o hero ele fica transparente (igual ao print) e só ganha
- * fundo branco depois que a página rola. A seção em leitura fica em azul.
+ * Menu fixo: transparente sobre o hero, vidro fosco depois que rola.
+ * O link da seção em leitura ganha o traço de baixo.
  */
 export default function Menu() {
   const [solido, setSolido] = useState(false)
@@ -20,7 +21,7 @@ export default function Menu() {
       quadro.current = 0
       setSolido(window.scrollY > 24)
 
-      const linha = window.scrollY + window.innerHeight * 0.35
+      const linha = window.scrollY + window.innerHeight * 0.32
       let atual: string | null = null
       for (const link of LINKS) {
         const el = document.getElementById(link.id)
@@ -47,6 +48,11 @@ export default function Menu() {
 
   return (
     <header className={`menu${solido ? ' menu--solido' : ''}`}>
+      <a className="menu__marca" href="#topo" aria-label="Vinícius Odorizzi, ir para o topo">
+        <span aria-hidden="true">VO</span>
+        <small>Engenheiro de IA</small>
+      </a>
+
       <nav aria-label="Navegação principal">
         {LINKS.map((link) => (
           <a
@@ -59,6 +65,10 @@ export default function Menu() {
           </a>
         ))}
       </nav>
+
+      <a className="menu__contato" href={`mailto:${CONTATO.email}`}>
+        {CONTATO.email}
+      </a>
     </header>
   )
 }

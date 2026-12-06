@@ -109,8 +109,8 @@ export const PROJETOS: Projeto[] = [
     numero: '05',
     nome: 'Este portfólio',
     resumo:
-      'O site que você está vendo. Tipografia serifada, muito branco e uma trilha de ícones que corre em loop por trás do nome e do círculo, sempre na camada de baixo.',
-    stack: ['React', 'Vite', 'TypeScript'],
+      'O site que você está vendo. Preto, retrato em código binário, tipografia monoespaçada nos rótulos e a faixa Engenheiro de IA. Sem biblioteca de animação: as molas de movimento são escritas à mão, com amortecimento e resposta.',
+    stack: ['React', 'Vite', 'TypeScript', 'Canvas'],
     status: 'no-ar',
     statusTexto: 'No ar',
     link: 'https://viniciusodorizzi.com',

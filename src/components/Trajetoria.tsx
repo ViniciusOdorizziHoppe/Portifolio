@@ -2,7 +2,7 @@ import { TRAJETORIA } from '../conteudo'
 
 export default function Trajetoria() {
   return (
-    <section className="sessao" id="trajetoria" aria-labelledby="titulo-trajetoria">
+    <section className="sessao revelar" id="trajetoria" aria-labelledby="titulo-trajetoria">
       <p className="rotulo">02 / Trajetória</p>
 
       <h2 className="titulo" id="titulo-trajetoria">

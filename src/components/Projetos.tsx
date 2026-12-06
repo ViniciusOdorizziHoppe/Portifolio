@@ -37,7 +37,7 @@ function Conteudo({ projeto }: { projeto: Projeto }) {
 
 export default function Projetos() {
   return (
-    <section className="sessao" id="projetos" aria-labelledby="titulo-projetos">
+    <section className="sessao revelar" id="projetos" aria-labelledby="titulo-projetos">
       <p className="rotulo">03 / Projetos</p>
 
       <h2 className="titulo" id="titulo-projetos">

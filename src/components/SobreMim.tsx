@@ -2,7 +2,7 @@ import { SOBRE } from '../conteudo'
 
 export default function SobreMim() {
   return (
-    <section className="sessao" id="sobre-mim" aria-labelledby="titulo-sobre">
+    <section className="sessao revelar" id="sobre-mim" aria-labelledby="titulo-sobre">
       <p className="rotulo">01 / Sobre mim</p>
 
       <div className="sobre">

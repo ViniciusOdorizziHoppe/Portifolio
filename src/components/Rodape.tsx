@@ -7,7 +7,7 @@ export default function Rodape() {
         <p className="rodape__nome">
           Vinícius <span>Odorizzi</span>
         </p>
-        <p className="rodape__cidade">{CONTATO.cidade}</p>
+        <p className="rodape__cidade">{CONTATO.cidade} · © 2026</p>
       </div>
 
       <nav className="rodape__links" aria-label="Contato">
