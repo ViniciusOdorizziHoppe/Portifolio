@@ -1,13 +1,14 @@
+import type { CSSProperties } from 'react'
 import { REDES } from '../conteudo'
 import { ICONES_REDE } from '../redes-icons'
 
 /**
- * Redes no hero, agora monocromáticas: o traço herda a cor do texto,
- * então o conjunto fica no mesmo tom do resto da página.
+ * Redes no hero, monocromáticas: o traço herda a cor do texto.
+ * Alvos de 44px no toque, como a HIG pede para controles.
  */
-export default function Redes() {
+export default function Redes({ className = '', style }: { className?: string; style?: CSSProperties }) {
   return (
-    <ul className="redes">
+    <ul className={`redes ${className}`.trim()} style={style}>
       {REDES.map((rede) => (
         <li key={rede.nome}>
           <a

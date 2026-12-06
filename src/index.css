@@ -11,7 +11,7 @@
   --fundo-2: #0a0a0c;
   --tinta: #f2f2f3;
   --tinta-2: #a2a2a9;
-  --tinta-3: #6d6d76;
+  --tinta-3: #8a8a93;
   --linha: rgba(255, 255, 255, 0.09);
   --linha-forte: rgba(255, 255, 255, 0.18);
   --vidro: rgba(8, 8, 10, 0.62);
@@ -20,7 +20,8 @@
   --gutter: clamp(18px, 5vw, 64px);
   --largura: 1180px;
   --fonte-nome: 'PT Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
-  --fonte-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fonte-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text',
+    'Segoe UI', system-ui, sans-serif;
   --fonte-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --mola: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -43,8 +44,8 @@ body {
   background: var(--fundo);
   color: var(--tinta);
   font-family: var(--fonte-ui);
-  font-size: 16px;
-  line-height: 1.65;
+  font-size: 17px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -60,9 +61,9 @@ a {
 }
 
 :focus-visible {
-  outline: 1px solid rgba(255, 255, 255, 0.9);
-  outline-offset: 4px;
-  border-radius: 2px;
+  outline: 2px solid rgba(255, 255, 255, 0.92);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 /* texto padrão de rótulo: mono, maiúsculo, bem espaçado */
@@ -133,36 +134,45 @@ a {
 }
 
 .menu nav {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: clamp(18px, 2.6vw, 40px);
+  gap: 2px;
+  padding: 2px;
   white-space: nowrap;
+}
+
+/* pílula que desliza até o item em leitura (molas em Menu.tsx) */
+.menu__pilula {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width;
 }
 
 .menu nav a {
   position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 clamp(9px, 1.3vw, 15px);
   font-family: var(--fonte-mono);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--tinta-2);
+  color: var(--tinta-3);
   text-decoration: none;
-  padding: 4px 0;
-  transition: color 180ms ease-out;
-}
-
-.menu nav a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 320ms var(--mola);
+  border-radius: 999px;
+  transition: color 200ms ease-out;
 }
 
 .menu nav a:hover,
@@ -171,9 +181,66 @@ a {
   color: var(--tinta);
 }
 
-.menu nav a:hover::after,
-.menu nav a.ativo::after {
-  transform: scaleX(1);
+/* ─── ações do menu + linha de leitura ─── */
+.menu__acoes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.menu__mov {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--linha);
+  background: transparent;
+  color: var(--tinta-3);
+  cursor: pointer;
+  transition:
+    color 200ms ease-out,
+    border-color 200ms ease-out,
+    background-color 200ms ease-out,
+    transform 120ms ease-out;
+}
+
+.menu__mov:hover {
+  color: var(--tinta);
+  border-color: var(--linha-forte);
+}
+
+.menu__mov:active {
+  transform: scale(0.92);
+}
+
+.menu__mov[aria-pressed='true'] {
+  color: var(--fundo);
+  background: var(--tinta);
+  border-color: var(--tinta);
+}
+
+.menu__mov svg {
+  width: 16px;
+  height: 16px;
+}
+
+.progresso {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2px;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.progresso > div {
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35), #fff);
+  will-change: transform;
 }
 
 .menu__contato {
@@ -283,16 +350,19 @@ a {
   color: var(--tinta);
 }
 
-.nome span {
+.nome .linha {
   display: block;
+}
+
+.nome .linha--cinza {
   color: #b9b9c1;
 }
 
 .cargo {
   margin-top: clamp(16px, 2.6vh, 26px);
   font-size: clamp(1.05rem, 2.1vw, 1.6rem);
-  font-weight: 300;
-  letter-spacing: 0.14em;
+  font-weight: 400;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--tinta);
   line-height: 1.3;
@@ -422,6 +492,7 @@ a {
      então a máscara só dissolve a moldura */
   -webkit-mask-image: radial-gradient(80% 80% at 50% 46%, #fff 62%, rgba(255, 255, 255, 0) 98%);
   mask-image: radial-gradient(80% 80% at 50% 46%, #fff 62%, rgba(255, 255, 255, 0) 98%);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
   will-change: transform;
 }
 
@@ -1021,8 +1092,8 @@ a.projeto__linha:hover .projeto__nome {
   }
 
   .menu nav a {
-    font-size: 9.5px;
-    letter-spacing: 0.12em;
+    font-size: 10px;
+    letter-spacing: 0.1em;
   }
 
   .nome {
@@ -1088,6 +1159,96 @@ a.projeto__linha:hover .projeto__nome {
   }
 }
 
+/* ─── Movimento (HIG Motion: com propósito, breve, cancelável, opcional) ─── */
+
+@keyframes subir {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes materializar {
+  from { opacity: 0; transform: scale(0.965); filter: blur(16px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes surgir-chuva {
+  from { opacity: 0; }
+  to   { opacity: 0.55; }
+}
+
+@keyframes surgir {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* entrada do hero: cascata curta, uma vez, sem bloquear nada */
+.entra {
+  animation: subir 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0) * 70ms + 60ms);
+}
+
+.materializa {
+  animation: materializar 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0) * 70ms + 120ms);
+}
+
+.hero__chuva {
+  animation: surgir-chuva 1500ms ease-out 240ms both;
+}
+
+.hero__circuito svg {
+  animation: surgir 1200ms ease-out 420ms both;
+}
+
+/* cascata dos filhos: só existe quando o JS marcou o html */
+html[data-js='1'] .stagger > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 620ms var(--mola),
+    transform 620ms var(--mola);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+html[data-js='1'] [data-revelado='1'] .stagger > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* botão: magnetismo por variável + press imediato */
+.btn {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(var(--escala, 1));
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out,
+    transform 140ms ease-out;
+}
+
+.btn:active {
+  --escala: 0.975;
+}
+
+/* holofote que segue o ponteiro nas linhas de projeto */
+.projeto {
+  position: relative;
+}
+
+.projeto::before {
+  content: '';
+  position: absolute;
+  inset: -1px -12px;
+  border-radius: 16px;
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.07),
+    transparent 62%
+  );
+  opacity: var(--holofote, 0);
+  transition: opacity 280ms ease-out;
+  pointer-events: none;
+}
+
 /* ─── Acessibilidade ───────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1098,18 +1259,83 @@ a.projeto__linha:hover .projeto__nome {
     animation: none;
   }
 
-  .revelar {
-    transform: none;
-    transition: none;
+  .entra,
+  .materializa,
+  .hero__chuva,
+  .hero__circuito svg {
+    animation: none !important;
+  }
+
+  .stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .projeto::before {
+    display: none;
   }
 
   .menu,
-  .menu nav a::after,
   .etapa,
   .projeto__linha,
   .projeto__seta,
-  .btn {
+  .btn,
+  .redes a,
+  .menu nav a {
     transition: none;
+  }
+
+  .btn {
+    transform: none;
+  }
+}
+
+/* o mesmo, mas ligado pelo botão do menu (HIG: movimento é opcional) */
+html[data-movimento='reduzido'] .entra,
+html[data-movimento='reduzido'] .materializa,
+html[data-movimento='reduzido'] .hero__chuva,
+html[data-movimento='reduzido'] .hero__circuito svg {
+  animation: none !important;
+}
+
+html[data-movimento='reduzido'] .stagger > * {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+html[data-movimento='reduzido'] .projeto::before {
+  display: none;
+}
+
+html[data-movimento='reduzido'] .btn {
+  transform: none !important;
+}
+
+/* alvos de toque: 44px é o mínimo que a HIG pede para controles */
+@media (pointer: coarse) {
+  .menu nav a {
+    min-height: 44px;
+  }
+
+  .menu__mov {
+    width: 44px;
+    height: 44px;
+  }
+
+  .redes {
+    gap: 8px;
+  }
+
+  .redes a {
+    width: 44px;
+    height: 44px;
+  }
+
+  .projeto__seta {
+    width: 40px;
+    height: 40px;
   }
 }
 

@@ -1,5 +1,6 @@
 import { PROJETOS, TITULO_PROJETOS } from '../conteudo'
 import type { Projeto } from '../conteudo'
+import { useHolofote, useRevelar } from '../movimento'
 
 function Conteudo({ projeto }: { projeto: Projeto }) {
   return (
@@ -35,9 +36,39 @@ function Conteudo({ projeto }: { projeto: Projeto }) {
   )
 }
 
-export default function Projetos() {
+/**
+ * Cada linha entra sozinha (mola, em cascata) e ganha uma luz que segue o
+ * ponteiro. Com movimento desligado, a linha já está no lugar e sem holofote.
+ */
+function Item({ projeto, ordem }: { projeto: Projeto; ordem: number }) {
+  const revelar = useRevelar<HTMLLIElement>(ordem * 80)
+  const foco = useHolofote<HTMLLIElement>()
+
+  const ref = (el: HTMLLIElement | null) => {
+    revelar.current = el
+    foco.current = el
+  }
+
   return (
-    <section className="sessao revelar" id="projetos" aria-labelledby="titulo-projetos">
+    <li className="projeto" ref={ref}>
+      {projeto.link ? (
+        <a className="projeto__linha" href={projeto.link} target="_blank" rel="noopener noreferrer">
+          <Conteudo projeto={projeto} />
+        </a>
+      ) : (
+        <div className="projeto__linha">
+          <Conteudo projeto={projeto} />
+        </div>
+      )}
+    </li>
+  )
+}
+
+export default function Projetos() {
+  const ref = useRevelar<HTMLElement>()
+
+  return (
+    <section className="sessao" id="projetos" aria-labelledby="titulo-projetos" ref={ref}>
       <p className="rotulo">03 / Projetos</p>
 
       <h2 className="titulo" id="titulo-projetos">
@@ -45,18 +76,8 @@ export default function Projetos() {
       </h2>
 
       <ul className="projetos">
-        {PROJETOS.map((projeto) => (
-          <li className="projeto" key={projeto.numero}>
-            {projeto.link ? (
-              <a className="projeto__linha" href={projeto.link} target="_blank" rel="noopener noreferrer">
-                <Conteudo projeto={projeto} />
-              </a>
-            ) : (
-              <div className="projeto__linha">
-                <Conteudo projeto={projeto} />
-              </div>
-            )}
-          </li>
+        {PROJETOS.map((projeto, n) => (
+          <Item projeto={projeto} ordem={n} key={projeto.numero} />
         ))}
       </ul>
     </section>

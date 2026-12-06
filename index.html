@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
 
@@ -44,9 +44,41 @@
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="image" href="/eu.jpg" />
+
+    <!-- enquanto o JS não monta: nada de tela morta (o React substitui isto) -->
+    <style>
+      #carregando {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #050506;
+      }
+      #carregando span {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 12px;
+        font: 500 12px/1 'JetBrains Mono', ui-monospace, monospace;
+        letter-spacing: 0.06em;
+        color: #f2f2f3;
+        animation: respiro 1.5s ease-in-out infinite;
+      }
+      @keyframes respiro {
+        0%, 100% { opacity: 0.4; }
+        50% { opacity: 1; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #carregando span { animation: none; opacity: 0.8; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="carregando" aria-hidden="true"><span>VO</span></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

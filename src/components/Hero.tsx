@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Mola, semMovimento } from '../mola'
+import { animarMolas, podeAnimar, ponteiroFino } from '../movimento'
 import { CONTATO } from '../conteudo'
+import Botao from './Botao'
 import Redes from './Redes'
 
 /** Números que caem atrás do texto, como no retrato em binário do banner. */
@@ -74,7 +76,6 @@ function ChuvaBinaria() {
 
     medir()
     if (reduzido) {
-      // quadro estático já preenchido, sem loop
       for (let i = 0; i < 60; i++) desenhar()
     } else {
       iniciar()
@@ -106,7 +107,7 @@ function ChuvaBinaria() {
   return <canvas ref={canvasRef} className="hero__chuva" aria-hidden="true" />
 }
 
-/** Fio de circuito dos cantos — o mesmo desenho do banner. */
+/** Fio de circuito dos cantos, o mesmo desenho do banner. */
 function Circuito() {
   return (
     <div className="hero__circuito" aria-hidden="true">
@@ -125,80 +126,51 @@ function Circuito() {
   )
 }
 
+/** Ordem da entrada: cascata curta, uma vez só, sem segurar interação. */
+const d = (n: number) => ({ '--d': n }) as React.CSSProperties
+
 export default function Hero() {
   const heroRef = useRef<HTMLElement>(null)
-  const retratoRef = useRef<HTMLElement>(null)
-  const acoesRef = useRef<HTMLDivElement>(null)
+  const retratoRef = useRef<HTMLImageElement>(null)
 
-  // Parallax de mola no retrato e leve atração nos botões (só ponteiro fino).
+  // Parallax do retrato: mola, só com ponteiro fino.
   useEffect(() => {
     const hero = heroRef.current
     const retrato = retratoRef.current
-    if (!hero || !retrato) return
-    if (semMovimento() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    if (!hero || !retrato || !ponteiroFino()) return
 
     const px = new Mola(0, 1, 0.55)
     const py = new Mola(0, 1, 0.55)
-    const botoes = Array.from(acoesRef.current?.querySelectorAll<HTMLElement>('.btn') ?? [])
-    const molasBotoes = botoes.map(() => ({ x: new Mola(0, 1, 0.35), y: new Mola(0, 1, 0.35) }))
-    let raf = 0
-    let ativo = false
-
-    let anterior = performance.now()
-    const laco = (agora: number) => {
-      const dt = Math.min((agora - anterior) / 1000, 0.05)
-      anterior = agora
-      let mexe = px.passo(dt)
-      mexe = py.passo(dt) || mexe
-      retrato.style.transform = `translate3d(${px.v.toFixed(2)}px, ${py.v.toFixed(2)}px, 0)`
-      molasBotoes.forEach((m, i) => {
-        const mexeuX = m.x.passo(dt)
-        const mexeuY = m.y.passo(dt)
-        mexe = mexe || mexeuX || mexeuY
-        botoes[i].style.transform = `translate3d(${m.x.v.toFixed(2)}px, ${m.y.v.toFixed(2)}px, 0)`
-      })
-      raf = mexe || ativo ? requestAnimationFrame(laco) : 0
-    }
-
-    const acordar = () => {
-      if (!raf) raf = requestAnimationFrame(laco)
-    }
+    // o parallax vai na imagem: a figura fica livre para a animação de entrada
+    const laco = animarMolas([px, py], () => {
+      retrato.style.setProperty('--px', `${px.v.toFixed(2)}px`)
+      retrato.style.setProperty('--py', `${py.v.toFixed(2)}px`)
+    })
 
     const mover = (e: PointerEvent) => {
+      if (!podeAnimar()) return
       const r = hero.getBoundingClientRect()
       const nx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
       const ny = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
       px.irPara(nx * -9)
       py.irPara(ny * -7)
-      botoes.forEach((b, i) => {
-        const rb = b.getBoundingClientRect()
-        const dx = e.clientX - (rb.left + rb.width / 2)
-        const dy = e.clientY - (rb.top + rb.height / 2)
-        const perto = Math.abs(dx) < rb.width && Math.abs(dy) < 60
-        molasBotoes[i].x.irPara(perto ? (dx / rb.width) * 5 : 0)
-        molasBotoes[i].y.irPara(perto ? (dy / 60) * 3 : 0)
-      })
-      acordar()
+      laco.iniciar()
     }
 
     const sair = () => {
       px.irPara(0)
       py.irPara(0)
-      molasBotoes.forEach((m) => {
-        m.x.irPara(0)
-        m.y.irPara(0)
-      })
-      acordar()
+      laco.iniciar()
     }
 
-    ativo = true
     hero.addEventListener('pointermove', mover)
     hero.addEventListener('pointerleave', sair)
     return () => {
-      ativo = false
       hero.removeEventListener('pointermove', mover)
       hero.removeEventListener('pointerleave', sair)
-      if (raf) cancelAnimationFrame(raf)
+      laco.parar()
+      retrato.style.removeProperty('--px')
+      retrato.style.removeProperty('--py')
     }
   }, [])
 
@@ -208,37 +180,44 @@ export default function Hero() {
       <Circuito />
 
       <div className="hero__texto">
-        <p className="disponivel">
+        <p className="disponivel entra" style={d(0)}>
           <i aria-hidden="true" />
           Disponível para projetos · 2026
         </p>
 
         <h1 className="nome">
-          Vinícius <span>Odorizzi</span>
+          <span className="linha entra" style={d(1)}>
+            Vinícius
+          </span>
+          <span className="linha linha--cinza entra" style={d(2)}>
+            Odorizzi
+          </span>
         </h1>
 
-        <p className="cargo">Engenheiro de IA</p>
+        <p className="cargo entra" style={d(3)}>
+          Engenheiro de IA
+        </p>
 
-        <p className="legenda">
+        <p className="legenda entra" style={d(4)}>
           Desenvolvimento <b>·</b> Inteligência Artificial <b>·</b> Soluções escaláveis
         </p>
 
-        <div className="acoes" ref={acoesRef}>
-          <a className="btn btn--primario" href={CONTATO.whatsapp} target="_blank" rel="noopener noreferrer">
+        <div className="acoes entra" style={d(5)}>
+          <Botao href={CONTATO.whatsapp} externo>
             Falar comigo
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </a>
-          <a className="btn btn--fantasma" href="#projetos">
+          </Botao>
+          <Botao href="#projetos" variante="fantasma">
             Ver projetos
-          </a>
+          </Botao>
         </div>
 
-        <Redes />
+        <Redes className="entra" style={d(6)} />
       </div>
 
-      <figure className="hero__retrato" ref={retratoRef}>
+      <figure className="hero__retrato materializa" style={d(3)}>
         <span className="cantos" aria-hidden="true">
           <i />
           <i />
@@ -246,6 +225,7 @@ export default function Hero() {
           <i />
         </span>
         <img
+          ref={retratoRef}
           src="/eu.jpg"
           alt="Retrato de Vinícius Odorizzi formado por dígitos binários"
           width={1000}
@@ -253,20 +233,22 @@ export default function Hero() {
           fetchPriority="high"
           decoding="async"
         />
-        <figcaption>Eu, em binário · 2026</figcaption>
+        <figcaption className="entra" style={d(6)}>
+          Eu, em binário · 2026
+        </figcaption>
       </figure>
 
       <div className="hero__dados">
-        <span>
+        <span className="entra" style={d(7)}>
           IFC Ibirama · <em>Técnico em Informática</em>
         </span>
-        <span>
+        <span className="entra" style={d(8)}>
           Bolsa <em>PVI2822-2025</em> · LexiCube
         </span>
-        <span>
+        <span className="entra" style={d(9)}>
           Alto Vale · <em>SC</em>
         </span>
-        <span className="rolar" aria-hidden="true">
+        <span className="rolar entra" style={d(10)} aria-hidden="true">
           rolar
         </span>
       </div>
