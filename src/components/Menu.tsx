@@ -1,45 +1,43 @@
 import { useEffect, useRef, useState } from 'react'
 import { CONTATO } from '../conteudo'
 import { Mola } from '../mola'
-import {
-  animarMolas,
-  definirMovimento,
-  movimentoReduzido,
-  useProgresso,
-} from '../movimento'
+import { animarMolas, definirMovimento, movimentoReduzido, useProgresso } from '../movimento'
 
 const LINKS = [
-  { rotulo: 'Sobre', href: '#sobre-mim', id: 'sobre-mim' },
-  { rotulo: 'Trajetória', href: '#trajetoria', id: 'trajetoria' },
+  { rotulo: 'Início', href: '#topo', id: 'topo' },
+  { rotulo: 'Sobre', href: '#sobre', id: 'sobre' },
   { rotulo: 'Projetos', href: '#projetos', id: 'projetos' },
+  { rotulo: 'Contato', href: '#contato', id: 'contato' },
 ]
 
 /**
- * Menu fixo. Sobre o hero fica transparente; depois que rola vira vidro.
- * O item em leitura ganha uma pílula que desliza por mola até ele, e uma
- * linha no topo mostra o quanto da página já foi lido.
+ * Nav em pílula flutuante. No desktop: links com traço que desliza por mola.
+ * No mobile: os links entram num painel que abre/fecha com mola, sem prender
+ * o usuário (clique fora, Esc ou toque em um link fecham na hora).
  */
 export default function Menu() {
   const [solido, setSolido] = useState(false)
-  const [ativo, setAtivo] = useState<string | null>(null)
+  const [ativo, setAtivo] = useState<string>('topo')
   const [reduzido, setReduzido] = useState(() => movimentoReduzido())
+  const [aberto, setAberto] = useState(false)
 
   const quadro = useRef(0)
-  const navRef = useRef<HTMLElement>(null)
-  const pilula = useRef<HTMLSpanElement>(null)
+  const linksRef = useRef<HTMLDivElement>(null)
+  const traco = useRef<HTMLSpanElement>(null)
+  const painel = useRef<HTMLDivElement>(null)
   const progresso = useProgresso<HTMLDivElement>()
-  const medirPilula = useRef<() => void>(() => {})
+  const medirTraco = useRef<() => void>(() => {})
+  const sPainel = useRef(new Mola(0, 1, 0.35))
 
-  // pílula do item ativo: molas de posição e largura
+  // traço do item em leitura
   useEffect(() => {
-    const nav = navRef.current
-    const elemento = pilula.current
-    if (!nav || !elemento) return
+    const links = linksRef.current
+    const elemento = traco.current
+    if (!links || !elemento) return
 
-    const mx = new Mola(0, 1, 0.35)
-    const mw = new Mola(0, 1, 0.35)
+    const mx = new Mola(0, 1, 0.32)
+    const mw = new Mola(0, 1, 0.32)
     const mo = new Mola(0, 1, 0.4)
-
     const laco = animarMolas([mx, mw, mo], () => {
       elemento.style.transform = `translate3d(${mx.v.toFixed(2)}px, 0, 0)`
       elemento.style.width = `${Math.max(0, mw.v).toFixed(2)}px`
@@ -47,21 +45,21 @@ export default function Menu() {
     })
 
     const medir = () => {
-      const alvo = nav.querySelector<HTMLElement>('a.ativo')
+      const alvo = links.querySelector<HTMLElement>('a.ativo')
       if (!alvo) {
         mo.irPara(0)
         laco.iniciar()
         return
       }
-      const rn = nav.getBoundingClientRect()
+      const rl = links.getBoundingClientRect()
       const ra = alvo.getBoundingClientRect()
-      mx.irPara(ra.left - rn.left)
-      mw.irPara(ra.width)
+      mx.irPara(ra.left - rl.left + 10)
+      mw.irPara(Math.max(0, ra.width - 20))
       mo.irPara(1)
       laco.iniciar()
     }
 
-    medirPilula.current = medir
+    medirTraco.current = medir
     medir()
     window.addEventListener('resize', medir)
     return () => {
@@ -71,16 +69,42 @@ export default function Menu() {
   }, [])
 
   useEffect(() => {
-    medirPilula.current()
+    medirTraco.current()
   }, [ativo])
 
+  // painel do mobile
+  useEffect(() => {
+    const el = painel.current
+    if (!el) return
+    const laco = animarMolas([sPainel.current], () => {
+      const p = sPainel.current.v
+      el.style.setProperty('--pp', p.toFixed(3))
+      el.style.setProperty('--py', `${((1 - p) * -14).toFixed(2)}px`)
+      el.style.visibility = p > 0.01 ? 'visible' : 'hidden'
+      el.style.pointerEvents = p > 0.5 ? 'auto' : 'none'
+    })
+    laco.iniciar()
+    return () => laco.parar()
+  }, [aberto])
+
+  useEffect(() => {
+    sPainel.current.irPara(aberto ? 1 : 0)
+    if (!aberto) return
+    const fechar = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setAberto(false)
+    }
+    window.addEventListener('keydown', fechar)
+    return () => window.removeEventListener('keydown', fechar)
+  }, [aberto])
+
+  // rolagem: sólido + seção em leitura
   useEffect(() => {
     const medir = () => {
       quadro.current = 0
-      setSolido(window.scrollY > 24)
+      setSolido(window.scrollY > 30)
 
-      const linha = window.scrollY + window.innerHeight * 0.32
-      let atual: string | null = null
+      const linha = window.scrollY + window.innerHeight * 0.35
+      let atual = 'topo'
       for (const link of LINKS) {
         const el = document.getElementById(link.id)
         if (el && el.getBoundingClientRect().top + window.scrollY <= linha) atual = link.id
@@ -112,14 +136,14 @@ export default function Menu() {
 
   return (
     <>
-      <header className={`menu${solido ? ' menu--solido' : ''}`}>
-        <a className="menu__marca" href="#topo" aria-label="Vinícius Odorizzi, ir para o topo">
-          <span aria-hidden="true">VO</span>
-          <small>Engenheiro de IA</small>
+      <header className={`nav${solido ? ' nav--solido' : ''}`}>
+        <a className="nav__marca" href="#topo" aria-label="Vinícius Odorizzi, ir para o topo">
+          <i aria-hidden="true">VO</i>
+          <b>Vinícius Odorizzi</b>
         </a>
 
-        <nav aria-label="Navegação principal" ref={navRef}>
-          <span className="menu__pilula" aria-hidden="true" ref={pilula} />
+        <div className="nav__links" ref={linksRef}>
+          <span className="nav__traco" aria-hidden="true" ref={traco} />
           {LINKS.map((link) => (
             <a
               key={link.href}
@@ -130,27 +154,69 @@ export default function Menu() {
               {link.rotulo}
             </a>
           ))}
-        </nav>
+        </div>
 
-        <div className="menu__acoes">
+        <button
+          type="button"
+          className="nav__mov"
+          onClick={alternarMovimento}
+          aria-pressed={reduzido}
+          aria-label={reduzido ? 'Ligar animações' : 'Reduzir animações'}
+          title={reduzido ? 'Ligar animações' : 'Reduzir animações'}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+            <path d="M3 12h4l2.5-6 4 12 2.5-6h5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          className="nav__abrir"
+          onClick={() => setAberto((v) => !v)}
+          aria-expanded={aberto}
+          aria-controls="menu-mobile"
+          aria-label={aberto ? 'Fechar menu' : 'Abrir menu'}
+        >
+          <span data-aberto={aberto} aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        </button>
+      </header>
+
+      <div
+        className={`painel-fundo${aberto ? ' ativo' : ''}`}
+        onClick={() => setAberto(false)}
+        aria-hidden="true"
+      />
+
+      <div className="painel" id="menu-mobile" ref={painel}>
+        {LINKS.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            className={ativo === link.id ? 'ativo' : undefined}
+            onClick={() => setAberto(false)}
+          >
+            {link.rotulo}
+          </a>
+        ))}
+
+        <div className="painel__pe">
+          <a href={`mailto:${CONTATO.email}`}>{CONTATO.email}</a>
           <button
             type="button"
-            className="menu__mov"
+            className="nav__mov"
             onClick={alternarMovimento}
             aria-pressed={reduzido}
             aria-label={reduzido ? 'Ligar animações' : 'Reduzir animações'}
-            title={reduzido ? 'Ligar animações' : 'Reduzir animações'}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
               <path d="M3 12h4l2.5-6 4 12 2.5-6h5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
-
-          <a className="menu__contato" href={`mailto:${CONTATO.email}`}>
-            {CONTATO.email}
-          </a>
         </div>
-      </header>
+      </div>
 
       <div className="progresso" aria-hidden="true">
         <div ref={progresso} />

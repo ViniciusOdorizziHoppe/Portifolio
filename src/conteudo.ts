@@ -1,6 +1,5 @@
 /**
  * Todo o texto do site fica aqui. Editar este arquivo muda o site inteiro.
- * Marquei com "revisar" no comentário o que vale você conferir antes de publicar.
  */
 
 export type Fato = { rotulo: string; valor: string }
@@ -8,20 +7,50 @@ export type Fato = { rotulo: string; valor: string }
 export const SOBRE: { titulo: string; paragrafos: string[]; fatos: Fato[] } = {
   titulo: 'Aprendo construindo. E publico antes de estar pronto.',
   paragrafos: [
-    'Sou Vinícius Odorizzi, tenho 16 anos e moro em Presidente Getúlio, no Alto Vale do Itajaí (SC). Estudo no IFC de Ibirama, no 2º ano do ensino médio integrado ao Técnico em Informática, e desde 2025 sou bolsista de iniciação científica no projeto LexiCube.',
-    'No dia a dia construo o produto inteiro: interface, API, banco de dados e deploy. Prefiro entregar algo pequeno funcionando e no ar do que um plano grande na gaveta. É assim que mantenho hoje um marketplace local, um agente de vendas no WhatsApp e um pipeline de análise de notícias com LLMs.',
+    'Tenho 16 anos e moro em Presidente Getúlio, no Alto Vale do Itajaí (SC). Estudo no IFC de Ibirama, no 2º ano do ensino médio integrado ao Técnico em Informática, e desde 2025 sou bolsista de iniciação científica no projeto LexiCube.',
+    'Construo o produto inteiro: interface, API, banco de dados e deploy. Prefiro entregar algo pequeno funcionando e no ar do que um plano grande na gaveta. É assim que mantenho hoje um marketplace local, um agente de vendas no WhatsApp e um pipeline de análise de notícias com LLMs.',
     'Se aparece um problema, eu resolvo com código. Depois eu melhoro.',
   ],
   fatos: [
     { rotulo: 'Base', valor: 'Presidente Getúlio, SC' },
-    { rotulo: 'Formação', valor: 'IFC Ibirama: Técnico em Informática (2º ano)' },
-    { rotulo: 'Bolsa', valor: 'PVI2822-2025, projeto LexiCube' },
-    { rotulo: 'Stack', valor: 'TypeScript, React, Node.js, Python, MySQL, MongoDB' },
+    { rotulo: 'Formação', valor: 'IFC Ibirama · Técnico em Informática' },
+    { rotulo: 'Bolsa', valor: 'PVI2822-2025 · LexiCube' },
+    { rotulo: 'Stack', valor: 'TypeScript, React, Node.js, Python, MySQL' },
     { rotulo: 'Foco', valor: 'Produto web, IA aplicada e dados' },
   ],
 }
 
-/** Timeline: do mais recente para o mais antigo. Ajuste anos e textos aqui. */
+/** Como eu trabalho: os quatro passos, do jeito que eu faço de verdade. */
+export type Passo = { numero: string; titulo: string; texto: string }
+
+export const PROCESSO: Passo[] = [
+  {
+    numero: '1',
+    titulo: 'Entender',
+    texto:
+      'Antes de escrever, procuro o problema de verdade: quem usa, quando usa e onde dói. Se eu não consigo explicar em uma frase, ainda não entendi.',
+  },
+  {
+    numero: '2',
+    titulo: 'Construir pequeno',
+    texto:
+      'A menor versão que funciona de ponta a ponta: tela, API, banco e deploy. Sem maquete que não clica e sem dado falso para enfeitar.',
+  },
+  {
+    numero: '3',
+    titulo: 'Publicar',
+    texto:
+      'Coloco no ar e vejo gente usando. Feedback de quem usa vale mais que qualquer plano guardado na gaveta.',
+  },
+  {
+    numero: '4',
+    titulo: 'Melhorar',
+    texto:
+      'Meço, corto o que ninguém usa e ajusto o que trava. Repito até o produto virar rotina na vida de alguém.',
+  },
+]
+
+/** Timeline: do mais recente para o mais antigo. */
 export type Etapa = { ano: string; titulo: string; texto: string; agora?: boolean }
 
 export const TRAJETORIA: Etapa[] = [
@@ -57,74 +86,99 @@ export type Status = 'no-ar' | 'dev' | 'pausa'
 export type Projeto = {
   numero: string
   nome: string
+  papel: string
   resumo: string
   stack: string[]
   status: Status
   statusTexto: string
   link?: string
+  imagem?: string
+  poster?: boolean
+  novo?: boolean
 }
 
-/* Se mudar a quantidade de projetos, ajuste o título abaixo. */
 export const TITULO_PROJETOS = 'Seis coisas que construí e estão no mundo.'
 
 export const PROJETOS: Projeto[] = [
   {
     numero: '01',
     nome: 'Acha Região',
+    papel: 'Marketplace local · fundador',
     resumo:
       'Marketplace do comércio local do Alto Vale. O app começa vazio, sem dado falso: cresce na medida em que o comércio entra, com QR code no balcão e compartilhamento no WhatsApp.',
     stack: ['JavaScript', 'Express', 'Render', 'Vercel'],
     status: 'no-ar',
     statusTexto: 'No ar',
     link: 'https://acha-regiao-qp7x.vercel.app',
+    imagem: '/projetos/acha-regiao.jpg',
   },
   {
     numero: '02',
+    nome: 'Cidade 3D',
+    papel: 'Mundo navegável · Three.js',
+    resumo:
+      'Um mundo que roda 24 horas: ruas com semáforo de verdade, carros que param no vermelho e viram na esquina, pedestres na faixa e o dia inteiro passando em ciclo real. Roda 100% no navegador, sem servidor.',
+    stack: ['Three.js', 'WebGL', 'GLTF', 'Animação procedural'],
+    status: 'no-ar',
+    statusTexto: 'No ar',
+    link: '/cidade',
+    imagem: '/projetos/cidade-3d.jpg',
+    novo: true,
+  },
+  {
+    numero: '03',
+    nome: 'Morph Auto',
+    papel: 'Edição de imagem com IA',
+    resumo:
+      'Transforma foto de carro tirada na rua em foto de anúncio, com fundo e iluminação de estúdio. Editor com IA, extensão de Chrome e pipeline de tratamento de imagem.',
+    stack: ['React', 'Chrome Extension', 'IA de imagem'],
+    status: 'no-ar',
+    statusTexto: 'No ar',
+    link: '/morph',
+    imagem: '/projetos/morph.jpg',
+  },
+  {
+    numero: '04',
+    nome: 'Achadinhos Shopee',
+    papel: 'Curadoria de ofertas · automação',
+    resumo:
+      'Página com as ofertas do dia escolhidas a dedo, preço conferido e botão que leva direto para a Shopee. Por trás, um robô coleta, filtra e publica sozinho todos os dias.',
+    stack: ['Node.js', 'Automação', 'Meta Ads'],
+    status: 'no-ar',
+    statusTexto: 'No ar',
+    link: '/achadinho',
+    imagem: '/projetos/achadinhos.jpg',
+  },
+  {
+    numero: '05',
     nome: 'LexiCube',
+    papel: 'Pesquisa · bolsa PVI2822-2025',
     resumo:
       'Análise de notícias com LLMs e OLAP: coleta por RSS, extração de entidades, classificação e resumo, tudo consolidado em um data warehouse. É o projeto da minha bolsa de iniciação científica no IFC.',
     stack: ['Python', 'LLM', 'NER', 'SQL', 'Flask'],
     status: 'dev',
     statusTexto: 'Em desenvolvimento',
-  },
-  {
-    numero: '03',
-    nome: 'Odorizzi AI',
-    resumo:
-      'Agente de vendas no WhatsApp. Atende, tira dúvidas, qualifica o contato e passa para um humano quando a conversa pede. Roda 24 horas sem depender de ninguém digitando.',
-    stack: ['Node.js', 'Baileys', 'DeepSeek', 'MongoDB'],
-    status: 'no-ar',
-    statusTexto: 'No ar',
-  },
-  {
-    numero: '04',
-    nome: 'Morph Auto',
-    resumo:
-      'Transforma foto de carro tirada na rua em foto de anúncio, com fundo e iluminação de estúdio. Extensão de Chrome mais um pipeline de tratamento de imagem com IA.',
-    stack: ['React', 'Chrome Extension', 'IA de imagem'],
-    status: 'pausa',
-    statusTexto: 'Em pausa',
-  },
-  {
-    numero: '05',
-    nome: 'Este portfólio',
-    resumo:
-      'O site que você está vendo. Preto, retrato em código binário, tipografia monoespaçada nos rótulos e a faixa Engenheiro de IA. Sem biblioteca de animação: as molas de movimento são escritas à mão, com amortecimento e resposta.',
-    stack: ['React', 'Vite', 'TypeScript', 'Canvas'],
-    status: 'no-ar',
-    statusTexto: 'No ar',
-    link: 'https://viniciusodorizzi.com',
+    poster: true,
   },
   {
     numero: '06',
-    nome: 'Cidade 3D',
+    nome: 'Enemzeiro',
+    papel: 'Plataforma de estudos',
     resumo:
-      'Um mundo navegável que roda 24 horas: ruas com semáforo de verdade, carros que param no vermelho e viram na esquina, pedestres atravessando na faixa e o dia inteiro passando em ciclo real. Dá para andar, voar ou deixar a câmera passear. Roda 100% no navegador, sem servidor.',
-    stack: ['Three.js', 'WebGL', 'GLTF', 'Animação procedural'],
+      'Plataforma de estudos para o ENEM com trilhas, simulados e correção. Login social, painel de desempenho e conteúdo que o aluno acompanha dia a dia.',
+    stack: ['React', 'Node.js', 'Neon', 'Auth'],
     status: 'no-ar',
     statusTexto: 'No ar',
-    link: '/cidade',
+    link: '/enemzeiro',
+    imagem: '/projetos/enemzeiro.jpg',
   },
+]
+
+/** O que não entrou em card, mas está no ar. */
+export const OUTROS: { nome: string; papel: string; link?: string }[] = [
+  { nome: 'Caderneta', papel: 'Fiado digital com PIX', link: '/caderneta' },
+  { nome: 'Odorizzi AI', papel: 'Agente de vendas no WhatsApp' },
+  { nome: 'Este portfólio', papel: 'React + Vite, sem framework de animação', link: 'https://www.viniciusodorizzi.com' },
 ]
 
 export const CONTATO = {
@@ -136,7 +190,6 @@ export const CONTATO = {
   cidade: 'Presidente Getúlio, SC',
 }
 
-/** Ordem da pilha de ícones no canto do hero. */
 export const REDES: { nome: string; href: string }[] = [
   { nome: 'LinkedIn', href: CONTATO.linkedin },
   { nome: 'GitHub', href: CONTATO.github },
