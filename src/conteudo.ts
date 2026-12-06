@@ -186,7 +186,8 @@ export const CONTATO = {
   linkedin: 'https://www.linkedin.com/in/vinicius-odorizzi-5aa319353',
   instagram: 'https://www.instagram.com/vinicius.odorizzi',
   email: 'viniciushoppe@outlook.com',
-  whatsapp: 'https://wa.me/5547997615032',
+  whatsapp: 'https://wa.me/5547996815316',
+  whatsappTexto: '(47) 99681-5316',
   cidade: 'Presidente Getúlio, SC',
 }
 
