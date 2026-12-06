@@ -23,6 +23,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/morph/:path*",
+      "destination": "http://185.115.161.188:8000/:path*"
+    },
+    {
       "source": "/morph",
       "destination": "/morph/index.html"
     },
