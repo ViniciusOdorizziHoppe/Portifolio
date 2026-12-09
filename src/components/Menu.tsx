@@ -6,6 +6,7 @@ import { animarMolas, definirMovimento, movimentoReduzido, useProgresso } from '
 const LINKS = [
   { rotulo: 'Início', href: '#topo', id: 'topo' },
   { rotulo: 'Sobre', href: '#sobre', id: 'sobre' },
+  { rotulo: 'Serviços', href: '#servicos', id: 'servicos' },
   { rotulo: 'Projetos', href: '#projetos', id: 'projetos' },
   { rotulo: 'Contato', href: '#contato', id: 'contato' },
 ]

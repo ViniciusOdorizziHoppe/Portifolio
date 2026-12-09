@@ -50,6 +50,66 @@ export const PROCESSO: Passo[] = [
   },
 ]
 
+/** Serviços: três frentes de trabalho, cada uma com prova real no ar. */
+export type Servico = {
+  numero: string
+  nome: string
+  paraQuem: string
+  entregas: string[]
+  prova: string
+  provaLink?: string
+  cta: string
+}
+
+export const TITULO_SERVICOS =
+  'Três frentes de trabalho, cada uma com prova real no ar: marketplace local, agente de vendas no WhatsApp e sistema com login e banco.'
+
+export const SERVICOS: Servico[] = [
+  {
+    numero: '01',
+    nome: 'Site ou landing page',
+    paraQuem:
+      'Para negócio local que precisa sair do cartão, aparecer no Google e virar contato de cliente.',
+    entregas: [
+      'Página rápida, responsiva e com cara profissional',
+      'Texto e estrutura que transformam visita em cliente',
+      'Deploy incluído, com o site no ar e link para compartilhar',
+    ],
+    prova:
+      'Prova real: Acha Região, marketplace do comércio do Alto Vale que já está no ar.',
+    provaLink: 'https://acha-regiao-qp7x.vercel.app',
+    cta: 'Olá, Vinícius! Quero um orçamento para um site ou landing page.',
+  },
+  {
+    numero: '02',
+    nome: 'Automação e IA no WhatsApp',
+    paraQuem:
+      'Para quem atende e vende pelo WhatsApp e perde tempo repetindo resposta e esquecendo follow-up.',
+    entregas: [
+      'Atendimento automático que responde na hora, de dia e de noite',
+      'Respostas com IA sobre produtos, preço e prazo',
+      'Avisos e acompanhamento de venda sem esforço manual',
+    ],
+    prova:
+      'Prova real: Odorizzi AI, agente de vendas no WhatsApp que atende e vende sozinho.',
+    cta: 'Olá, Vinícius! Quero um orçamento para automação e IA no WhatsApp.',
+  },
+  {
+    numero: '03',
+    nome: 'Sistema web sob medida',
+    paraQuem:
+      'Para quem precisa de painel, login e dados organizados, sem viver refém de planilha.',
+    entregas: [
+      'Painel para gerenciar o negócio de qualquer lugar',
+      'Login seguro com níveis de acesso por usuário',
+      'Banco de dados com backup e sem perder informação',
+    ],
+    prova:
+      'Prova real: LexiCube, sistema com painel, login e banco, e Enemzeiro, plataforma com login social.',
+    cta: 'Olá, Vinícius! Quero um orçamento para um sistema web sob medida.',
+  },
+]
+
 /** Timeline: do mais recente para o mais antigo. */
 export type Etapa = { ano: string; titulo: string; texto: string; agora?: boolean }
 
