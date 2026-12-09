@@ -241,6 +241,31 @@ export const OUTROS: { nome: string; papel: string; link?: string }[] = [
   { nome: 'Este portfólio', papel: 'React + Vite, sem framework de animação', link: 'https://www.viniciusodorizzi.com' },
 ]
 
+/** Formulário de contato: textos e opções. Nada é salvo no site. */
+export const FORMULARIO = {
+  titulo: 'Conte sua ideia por aqui',
+  sub: 'Preencha e sua mensagem chega pronta no meu WhatsApp.',
+  nome: {
+    rotulo: 'Seu nome',
+    placeholder: 'Como posso te chamar?',
+    erro: 'Escreva seu nome para eu saber com quem estou falando.',
+  },
+  tipo: {
+    rotulo: 'Tipo de projeto',
+    placeholder: 'Escolha o tipo de projeto',
+    erro: 'Escolha o tipo de projeto para eu preparar o orçamento.',
+    opcoes: ['Site ou landing page', 'Automação e IA no WhatsApp', 'Sistema web sob medida'],
+  },
+  mensagem: {
+    rotulo: 'Mensagem',
+    placeholder: 'Conte o que você precisa, em poucas linhas.',
+    erro: 'Escreva o que você precisa para eu responder com algo útil.',
+  },
+  botao: 'Abrir no WhatsApp',
+  ajuda: 'Nada é salvo neste site: o botão só abre o WhatsApp com a mensagem pronta.',
+  sucesso: 'WhatsApp aberto em outra aba. Se não abriu, use os links abaixo.',
+}
+
 export const CONTATO = {
   github: 'https://github.com/ViniciusOdorizziHoppe',
   linkedin: 'https://www.linkedin.com/in/vinicius-odorizzi-5aa319353',

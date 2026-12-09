@@ -1265,6 +1265,127 @@ img {
   gap: 14px;
 }
 
+/* formulário curto, só no navegador: abre o WhatsApp com a mensagem */
+.contato__form {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--borda);
+  border-radius: var(--r-card);
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+}
+
+.contato__form__cabeca h3 {
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.contato__form__cabeca p {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--texto-3);
+}
+
+.contato__form__grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--texto-2);
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--borda);
+  background: var(--card);
+  color: var(--texto);
+  font-family: var(--fonte);
+  font-size: 14.5px;
+  transition: border-color 200ms ease-out, background-color 200ms ease-out;
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+  color: var(--texto-3);
+}
+
+.campo input:hover,
+.campo select:hover,
+.campo textarea:hover {
+  border-color: var(--borda-2);
+}
+
+.campo [aria-invalid='true'] {
+  border-color: rgba(244, 63, 94, 0.6);
+}
+
+.campo select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.campo__erro {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--rosa);
+}
+
+.contato__form__pe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.contato__form__notas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.contato__ajuda {
+  font-size: 12px;
+  color: var(--texto-3);
+}
+
+.contato__sucesso {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--verde);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
 .contato__perfil {
   display: flex;
   align-items: center;
@@ -1544,6 +1665,10 @@ html[data-js='1'] [data-revelado='1'] .stagger > * {
     grid-template-columns: 1fr;
   }
 
+  .contato__form__grade {
+    grid-template-columns: 1fr;
+  }
+
   .secao::before {
     height: 44px;
   }
@@ -1605,6 +1730,9 @@ html[data-js='1'] [data-revelado='1'] .stagger > * {
   .passo,
   .servico,
   .servico__cta,
+  .campo input,
+  .campo select,
+  .campo textarea,
   .nav,
   .nav__links a,
   .nav__mov,
