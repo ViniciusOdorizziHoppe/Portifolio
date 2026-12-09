@@ -3,7 +3,6 @@ Allow: /
 
 # Páginas internas, pessoais ou já marcadas com noindex: fora do índice
 Disallow: /api/
-Disallow: /achadinho/
 Disallow: /cliques/
 Disallow: /oferta/
 Disallow: /grupo/
