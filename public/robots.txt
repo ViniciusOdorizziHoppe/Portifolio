@@ -1,4 +1,13 @@
 User-agent: *
 Allow: /
 
+# Páginas internas, pessoais ou já marcadas com noindex: fora do índice
+Disallow: /api/
+Disallow: /cliques/
+Disallow: /oferta/
+Disallow: /grupo/
+Disallow: /odorizzi/
+Disallow: /hotmartdashboard/
+Disallow: /namorada/
+
 Sitemap: https://www.viniciusodorizzi.com/sitemap.xml
