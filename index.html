@@ -74,6 +74,55 @@
         #carregando span { animation: none; opacity: 0.8; }
       }
     </style>
+
+    <!-- Dados estruturados: pessoa + site (sem invenção: dados reais do site) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://www.viniciusodorizzi.com/#pessoa",
+            "name": "Vinícius Odorizzi Hoppe",
+            "alternateName": "Vinícius Odorizzi",
+            "url": "https://www.viniciusodorizzi.com/",
+            "jobTitle": "Engenheiro de IA e Desenvolvedor Full-Stack",
+            "email": "mailto:viniciushoppe@outlook.com",
+            "sameAs": [
+              "https://github.com/ViniciusOdorizziHoppe",
+              "https://www.linkedin.com/in/vinicius-odorizzi-5aa319353",
+              "https://www.instagram.com/vinicius.odorizzi"
+            ],
+            "knowsAbout": [
+              "TypeScript",
+              "React",
+              "Node.js",
+              "Python",
+              "JavaScript",
+              "MySQL",
+              "MongoDB",
+              "Git",
+              "Vite",
+              "Inteligência Artificial"
+            ],
+            "knowsLanguage": "pt-BR",
+            "homeLocation": {
+              "@type": "Place",
+              "name": "Presidente Getúlio, Santa Catarina, Brasil"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.viniciusodorizzi.com/#site",
+            "url": "https://www.viniciusodorizzi.com/",
+            "name": "Vinícius Odorizzi",
+            "description": "Portfólio de Vinícius Odorizzi, engenheiro de IA e desenvolvedor full-stack.",
+            "inLanguage": "pt-BR",
+            "author": { "@id": "https://www.viniciusodorizzi.com/#pessoa" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root">
