@@ -3,570 +3,645 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23fbf8f6'/%3E%3Cpath d='M12 4.6c2.9 0 5 1.9 5 4.4 0 1.7-.6 2.7-.8 4.6-.2 2-.3 5.4-1.6 5.4-1 0-1.2-2.9-1.6-4.1-.2-.6-.6-.9-1-.9s-.8.3-1 .9c-.4 1.2-.6 4.1-1.6 4.1-1.3 0-1.4-3.4-1.6-5.4-.2-1.9-.8-2.9-.8-4.6 0-2.5 2.1-4.4 5-4.4Z' fill='none' stroke='%238a5f57' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="alternate icon" type="image/png" href="assets/logo.png">
+<link rel="mask-icon" href="assets/logo.png">
 <title>Le Blanc Odontologia Estética — Ibirama, SC</title>
-<meta name="description" content="Clínica de odontologia estética no centro de Ibirama. Nota 5,0 no Google com 59 avaliações. Agende sua avaliação pelo WhatsApp.">
-<meta name="theme-color" content="#fbf9f7">
+<meta name="description" content="Odontologia estética no centro de Ibirama. Lentes, clareamento, implantes, ortodontia invisível e odontopediatria. Nota 5,0 no Google com 59 avaliações.">
+<meta name="theme-color" content="#fbf8f6">
+<meta property="og:title" content="Le Blanc Odontologia Estética — Ibirama, SC">
+<meta property="og:description" content="O sorriso que você tanto busca está aqui. Avaliação antes de qualquer procedimento.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#24201d;
-  --ink-2:#5f5751;
-  --ink-3:#8d8279;
-  --line:rgba(36,32,29,.10);
-  --bg:#fbf9f7;
-  --bg-2:#f3ede8;
-  --card:#ffffff;
-  --rose:#b98a7d;
-  --rose-2:#a2766a;
-  --gold:#c2a06c;
-  --max:1140px;
+  /* paleta amostrada nas 9 imagens do Instagram */
+  --rose:#c09090;          /* rose principal */
+  --rose-d:#b4786c;        /* rose escuro */
+  --rose-dd:#8a5f57;       /* marrom-rosado: textos e botoes */
+  --rose-l:#e4b4a8;        /* rose claro: arcos e fundos */
+  --mist:#d8c0c0;          /* nevoa: divisoria e cards */
+  --soft:#e4cccc;          /* fundo suave de secao */
+  --ink:#3d332f;           /* texto */
+  --ink-2:#6b5c56;         /* texto secundario */
+  --bg:#fbf8f6;            /* fundo */
+  --card:#fffdfc;
+  --line:rgba(61,51,47,.12);
+  --max:1160px;
+  --ease:cubic-bezier(.16,.8,.28,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  color:var(--ink);background:var(--bg);
-  line-height:1.5;letter-spacing:-.018em;
-  -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
+  color:var(--ink);background:var(--bg);line-height:1.55;letter-spacing:-.011em;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
+h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:400}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
 
-/* ---------- Topo ---------- */
-.top{
-  position:fixed;inset:0 0 auto 0;z-index:50;height:64px;
-  display:flex;align-items:center;
-  background:rgba(251,249,247,0);
-  transition:background .45s ease, box-shadow .45s ease, backdrop-filter .45s ease;
+/* escrito a mao */
+.tag-hand{font-family:"Caveat","Segoe Script","Bradley Hand",cursive}
+.hand{font-family:"Caveat","Segoe Script","Bradley Hand",cursive;color:var(--rose-dd)}
+
+/* ---------- barra de progresso ---------- */
+.progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:80;background:transparent;pointer-events:none}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--rose-dd));
+  transition:width .1s linear}
+
+/* ---------- topo ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:60;height:70px;display:flex;align-items:center;
+  background:rgba(251,248,246,.92);
+  -webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);
+  box-shadow:0 1px 0 rgba(216,192,192,.55);
+  transition:background .45s,box-shadow .45s,backdrop-filter .45s,height .45s}
+.top.solid{height:62px;background:rgba(251,248,246,.94);
+  -webkit-backdrop-filter:saturate(170%) blur(18px);backdrop-filter:saturate(170%) blur(18px);
+  box-shadow:0 1px 0 var(--line)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .top{background:var(--bg)}
 }
-.top.solid{
-  background:rgba(251,249,247,.86);
-  -webkit-backdrop-filter:saturate(180%) blur(16px);
-  backdrop-filter:saturate(180%) blur(16px);
-  box-shadow:0 1px 0 var(--line);
-}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%}
-.brand{display:flex;align-items:center;gap:10px}
-.brand img{height:26px;width:auto;opacity:1;transition:opacity .4s ease,transform .4s ease}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%}
+.brand{display:inline-flex;align-items:center;padding:7px 0;border-radius:100px;
+  transition:opacity .4s}
+.top.solid .brand{background:transparent;box-shadow:none;padding-left:0}
+.brand img{height:27px;width:auto;transition:transform .4s var(--ease)}
 .brand:hover img{transform:translateY(-1px)}
-.brand-txt{display:none}
-.menu{display:flex;gap:30px}
-.menu a{font-size:13.5px;color:var(--ink-2);transition:color .25s;position:relative}
-.menu a::after{
-  content:"";position:absolute;left:0;right:100%;bottom:-6px;height:1px;background:var(--rose);
-  transition:right .35s cubic-bezier(.2,.7,.3,1);
-}
+.menu{display:flex;gap:28px}
+.menu a{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);
+  position:relative;transition:color .25s}
+.menu a::after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:1px;background:var(--rose-dd);
+  transition:right .35s var(--ease)}
 .menu a:hover{color:var(--ink)}
 .menu a:hover::after{right:0}
-.cta-top{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:13.5px;font-weight:600;color:#fff;background:var(--ink);
-  padding:10px 20px;border-radius:100px;
-  transition:transform .3s cubic-bezier(.2,.7,.3,1), background .3s;
-}
-.cta-top:hover{background:var(--rose-2);transform:translateY(-1px)}
-.cta-top svg{width:15px;height:15px;fill:currentColor}
 
-/* ---------- Hero ---------- */
-.hero{position:relative;padding:120px 0 0}
-.hero-grid{
-  display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center;
-  min-height:calc(100svh - 120px);
-}
-.hero-copy{padding-bottom:70px}
-.kicker{
-  display:inline-flex;align-items:center;gap:9px;
-  font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
-  margin-bottom:26px;
-}
-.kicker .pip{width:5px;height:5px;border-radius:50%;background:#4caf6d;box-shadow:0 0 0 4px rgba(76,175,109,.14)}
-h1{
-  font-size:clamp(40px,6.1vw,74px);
-  line-height:1.02;font-weight:600;letter-spacing:-.042em;
-  margin-bottom:24px;
-}
-h1 .soft{color:var(--rose);font-style:italic;font-weight:500}
-.hero-copy p{
-  font-size:clamp(16.5px,1.6vw,19px);line-height:1.55;color:var(--ink-2);
-  max-width:480px;margin-bottom:36px;
-}
-.hero-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.btn-main{
-  display:inline-flex;align-items:center;gap:10px;
-  font-size:15.5px;font-weight:600;color:#fff;background:var(--ink);
-  padding:16px 30px;border-radius:100px;
-  box-shadow:0 10px 30px -12px rgba(36,32,29,.5);
-  transition:transform .35s cubic-bezier(.2,.7,.3,1), background .3s, box-shadow .35s;
-}
-.btn-main:hover{background:var(--rose-2);transform:translateY(-2px);box-shadow:0 16px 34px -14px rgba(162,118,106,.65)}
+/* pilula AGENDE AGORA */
+.pill{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:#fff;background:var(--rose-dd);padding:11px 20px;border-radius:100px;
+  transition:transform .35s var(--ease),background .3s,box-shadow .35s}
+.pill:hover{background:#7a534b;transform:translateY(-2px);box-shadow:0 12px 26px -14px rgba(138,95,87,.9)}
+.pill svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  transition:transform .35s var(--ease)}
+.pill:hover svg{transform:translateX(4px)}
+
+/* ---------- arcos decorativos (parallax) ---------- */
+.arcs{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.arc{position:absolute;border-radius:50%;will-change:transform}
+.arc.a1{width:min(74vw,820px);aspect-ratio:1;right:-18vw;top:-22vw;
+  background:radial-gradient(circle at 32% 30%,var(--rose-l),rgba(228,180,168,0))}
+.arc.a2{width:min(58vw,640px);aspect-ratio:1;left:-24vw;top:34vh;
+  border:2px solid var(--mist);background:transparent}
+.arc.a3{width:min(40vw,440px);aspect-ratio:1;right:8vw;top:56vh;
+  background:radial-gradient(circle at 40% 40%,var(--mist),rgba(216,192,192,0))}
+.arc.a4{width:min(30vw,340px);aspect-ratio:1;left:44vw;top:67vh;
+  border:2px solid rgba(192,144,144,.35);background:transparent}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:calc(70px + 46px) 0 40px;overflow:hidden}
+.hero .wrap{position:relative;z-index:2}
+.hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(28px,4vw,58px);align-items:center;
+  min-height:calc(100svh - 190px)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--rose-dd);
+  margin-bottom:22px;display:flex;align-items:center;gap:9px}
+.eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--rose);display:inline-block}
+h1{font-size:clamp(34px,5.1vw,66px);line-height:1.04;letter-spacing:-.032em;margin-bottom:24px;
+  color:var(--ink)}
+h1 .hand{display:inline-block;font-size:1.28em;line-height:.8;letter-spacing:0;
+  transform:rotate(-2.4deg);margin-left:.06em}
+.hero-sub{font-size:clamp(16px,1.55vw,18.5px);color:var(--ink-2);line-height:1.6;max-width:430px;margin-bottom:34px}
+.hero-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.btn-main{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;color:#fff;
+  background:var(--rose-dd);padding:16px 30px;border-radius:100px;
+  transition:transform .35s var(--ease),background .3s,box-shadow .35s}
+.btn-main:hover{background:#7a534b;transform:translateY(-2px);box-shadow:0 16px 32px -18px rgba(138,95,87,.95)}
 .btn-main svg{width:17px;height:17px;fill:currentColor}
-.btn-ghost{
-  display:inline-flex;align-items:center;gap:8px;
-  font-size:15px;font-weight:500;color:var(--ink);
-  padding-bottom:4px;border-bottom:1px solid var(--line);
-  transition:border-color .3s,color .3s;
-}
-.btn-ghost:hover{color:var(--rose-2);border-color:var(--rose)}
-.btn-ghost svg{width:14px;height:14px;transition:transform .35s}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--ink);
+  padding-bottom:5px;border-bottom:1px solid var(--mist);transition:border-color .3s,color .3s}
+.btn-ghost:hover{color:var(--rose-dd);border-color:var(--rose-dd)}
+.btn-ghost svg{width:14px;height:14px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}
 .btn-ghost:hover svg{transform:translateX(4px)}
 
-/* Foto do hero */
-.hero-media{position:relative;height:calc(100svh - 150px);min-height:520px}
-.photo-frame{
-  position:absolute;inset:0;border-radius:26px;overflow:hidden;
-  box-shadow:0 40px 80px -40px rgba(36,32,29,.45);
-}
-.photo-frame img{
-  width:100%;height:100%;object-fit:cover;object-position:center 46%;
-  transform:scale(1.04);
-  animation:heroIn 1.8s cubic-bezier(.16,.8,.28,1) forwards;
-}
-@keyframes heroIn{to{transform:scale(1)}}
-.badge-rate{
-  position:absolute;left:-18px;bottom:34px;
-  background:rgba(255,255,255,.95);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  border-radius:18px;padding:16px 20px;
-  box-shadow:0 20px 50px -22px rgba(36,32,29,.5);
-  display:flex;align-items:center;gap:14px;
-}
-.badge-rate .n{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1}
-.badge-rate .s{color:var(--gold);font-size:12px;letter-spacing:2px;line-height:1;margin-top:4px}
-.badge-rate .l{font-size:12px;color:var(--ink-3);max-width:96px;line-height:1.35}
+/* foto do hero: arco organico, canto 32px */
+.hero-photo{position:relative;height:calc(100svh - 210px);min-height:430px}
+.photo-frame{position:absolute;inset:0;border-radius:32px 32px 32px 120px;overflow:hidden;
+  box-shadow:0 50px 90px -50px rgba(61,51,47,.5);background:var(--soft)}
+.photo-frame img{width:100%;height:100%;object-fit:cover;object-position:center 46%;
+  opacity:0;transform:scale(1.08);transition:opacity 1.4s var(--ease),transform 2.2s var(--ease)}
+.hero-photo.in .photo-frame img,.photo-frame img.loaded{opacity:1;transform:scale(1)}
+.badge-rate{position:absolute;left:-16px;bottom:26px;background:rgba(255,253,252,.94);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:20px;padding:14px 18px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 24px 50px -26px rgba(61,51,47,.55);
+  opacity:0;transform:translateY(14px);transition:opacity .9s var(--ease) .5s,transform .9s var(--ease) .5s}
+.hero-photo.in .badge-rate{opacity:1;transform:none}
+.badge-rate .n{font-size:23px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.badge-rate .s{color:#8a5f57;font-size:10px;letter-spacing:2.5px;line-height:1;margin-top:4px}
+.badge-rate .l{font-size:11.5px;color:var(--ink-2);max-width:96px;line-height:1.3}
+.hero-teeth{position:absolute;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;
+  background:rgba(255,253,252,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px -16px rgba(61,51,47,.6);
+  opacity:0;transition:opacity .9s var(--ease) .7s}
+.hero-photo.in .hero-teeth{opacity:1}
+.hero-teeth svg{width:26px;height:26px;fill:none;stroke:var(--rose-dd);stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round}
 
-/* ---------- Faixa de fatos ---------- */
-.facts{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:10px}
-.facts .wrap{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
-  padding-top:36px;padding-bottom:36px;
-}
-.fact{padding:0 20px;border-left:1px solid var(--line)}
-.fact:first-child{border-left:none;padding-left:0}
-.fact .k{font-size:clamp(24px,2.6vw,32px);font-weight:600;letter-spacing:-.035em;line-height:1.1}
-.fact .v{font-size:12.5px;color:var(--ink-3);margin-top:6px;line-height:1.4}
+/* ---------- faixa de confianca ---------- */
+.trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:26px}
+.trust .wrap{display:grid;grid-template-columns:repeat(3,1fr);padding:30px 24px}
+.trust .t{padding:0 18px;border-left:1px solid var(--line);text-align:center}
+.trust .t:first-child{border-left:none;padding-left:0}
+.trust .k{font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,2.6vw,32px);line-height:1.1;
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.trust .k small{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:.62em;
+  font-weight:600;letter-spacing:.04em}
+.trust .v{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-top:7px}
 
-/* ---------- Seções ---------- */
-section{padding:110px 0}
-.eyebrow{
-  font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--rose);
-  margin-bottom:16px;
-}
-h2{font-size:clamp(30px,4.2vw,50px);font-weight:600;letter-spacing:-.035em;line-height:1.06;margin-bottom:18px}
-.sub{font-size:clamp(16px,1.7vw,18.5px);color:var(--ink-2);line-height:1.6;max-width:560px}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:60px}
+/* ---------- secoes ---------- */
+section{position:relative;padding:clamp(64px,8vw,116px) 0}
+.head{max-width:660px;margin-bottom:clamp(32px,4vw,56px)}
+h2{font-size:clamp(28px,3.9vw,46px);line-height:1.08;letter-spacing:-.028em;margin-bottom:16px;color:var(--ink)}
+.sub{font-size:clamp(15.5px,1.6vw,18px);color:var(--ink-2);line-height:1.62;max-width:560px}
+.feature .sub,.kids .sub{color:#5f5049}
+.head.center{margin-left:auto;margin-right:auto;text-align:center}
+.head.center .eyebrow{justify-content:center}
 
-/* Tratamentos: lista numerada elegante */
-.list{border-top:1px solid var(--line)}
-.row{
-  display:grid;grid-template-columns:56px 1fr 1.15fr 40px;gap:28px;align-items:center;
-  padding:30px 6px;border-bottom:1px solid var(--line);
-  transition:background .4s, padding .4s;
-  cursor:default;
-}
-.row:hover{background:rgba(185,138,125,.055);padding-left:20px;padding-right:20px}
-.row .idx{font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:.04em}
-.row h3{font-size:clamp(19px,2.1vw,24px);font-weight:600;letter-spacing:-.028em;line-height:1.2}
-.row p{font-size:15px;color:var(--ink-2);line-height:1.55;max-width:480px}
-.row .ic{
-  width:40px;height:40px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  border:1px solid var(--line);color:var(--ink-2);
-  transition:background .35s,border-color .35s,color .35s,transform .45s cubic-bezier(.2,.7,.3,1);
-}
-.row .ic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.row:hover .ic{background:var(--ink);border-color:var(--ink);color:#fff;transform:rotate(-8deg) scale(1.06)}
+/* reveal por scroll */
+.rev{opacity:0;transform:translateY(26px);
+  transition:opacity .95s var(--ease),transform .95s var(--ease)}
+.rev.in{opacity:1;transform:none}
+.rev.d1{transition-delay:.09s}.rev.d2{transition-delay:.18s}.rev.d3{transition-delay:.27s}
+.rev.d4{transition-delay:.36s}.rev.d5{transition-delay:.45s}.rev.d6{transition-delay:.54s}
+.rev.d7{transition-delay:.63s}.rev.d8{transition-delay:.72s}
 
-/* Galeria */
-.gal{background:var(--bg-2)}
+/* ---------- servicos: 9 cards ---------- */
+.treat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.treat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:26px;
+  padding:30px 26px 28px;overflow:hidden;
+  transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .4s}
+.treat::before{content:"";position:absolute;right:-42px;top:-42px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%,rgba(228,180,168,.55),rgba(228,180,168,0));
+  transition:transform .7s var(--ease)}
+.treat:hover{transform:translateY(-6px);border-color:rgba(192,144,144,.5);
+  box-shadow:0 34px 60px -38px rgba(61,51,47,.5)}
+.treat:hover::before{transform:scale(1.35)}
+.treat .ic{position:relative;width:44px;height:44px;border-radius:50%;background:var(--soft);
+  display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+.treat .ic svg{width:22px;height:22px;fill:none;stroke:var(--rose-dd);stroke-width:1.5;
+  stroke-linecap:round;stroke-linejoin:round}
+.treat h3{position:relative;font-size:18px;font-weight:600;letter-spacing:-.02em;margin-bottom:9px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.treat p{position:relative;font-size:14.5px;color:var(--ink-2);line-height:1.58}
+
+/* ---------- destaque de estetica ---------- */
+.feature{background:var(--soft);overflow:hidden}
+.feature .wrap{position:relative;z-index:2;max-width:900px;text-align:center}
+.feature h2{font-size:clamp(30px,4.6vw,58px);line-height:1.06;letter-spacing:-.03em;max-width:760px;
+  margin:0 auto 24px}
+.feature h2 .hand{font-size:1.22em;line-height:.75;display:inline-block;transform:rotate(-3deg)}
+.feature .sub{margin:0 auto;max-width:520px}
+.feature .sign{display:inline-flex;align-items:center;gap:10px;margin-top:34px;font-size:11px;
+  font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--rose-dd)}
+.feature .sign svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- galeria ---------- */
 .gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.shot{
-  position:relative;overflow:hidden;border-radius:18px;background:#ddd6cf;
-  box-shadow:0 24px 50px -34px rgba(36,32,29,.6);
-}
-.shot img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.16,.8,.28,1)}
+.shot{position:relative;overflow:hidden;border-radius:24px;background:var(--mist);margin:0;
+  box-shadow:0 26px 54px -36px rgba(61,51,47,.6);min-width:0}
+.shot img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
 .shot:hover img{transform:scale(1.05)}
-.shot .cap{
-  position:absolute;left:14px;bottom:14px;right:14px;
-  font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
-  color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.65);
-  opacity:0;transform:translateY(8px);
-  transition:opacity .45s,transform .45s;
-}
-.shot:hover .cap{opacity:1;transform:none}
 .shot.big{grid-column:span 2;grid-row:span 2;aspect-ratio:1/1}
 .shot.sq{aspect-ratio:1/1}
+.shot .cap{position:absolute;left:16px;bottom:15px;right:16px;font-size:10.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 1px 10px rgba(40,30,28,.9)}
+.shot::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;
+  background:linear-gradient(to top,rgba(48,36,33,.52),rgba(48,36,33,0))}
 
-/* Depoimentos reais */
-.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.q{
-  background:var(--card);border-radius:20px;padding:32px 28px 28px;
-  box-shadow:0 20px 44px -32px rgba(36,32,29,.4);
-  display:flex;flex-direction:column;gap:16px;
-  transition:transform .45s cubic-bezier(.2,.7,.3,1),box-shadow .45s;
-}
-.q:hover{transform:translateY(-4px);box-shadow:0 28px 54px -30px rgba(36,32,29,.45)}
-.q .mark{font-size:34px;line-height:.6;color:var(--rose);opacity:.5;font-weight:700}
-.q p{font-size:15.5px;line-height:1.6;color:var(--ink-2);flex:1}
-.q .who{font-size:12.5px;color:var(--ink-3);font-weight:500}
-.q .who b{color:var(--ink);font-weight:600}
+/* ---------- infantil ---------- */
+.kids{background:var(--soft);overflow:hidden}
+.kids-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,70px);align-items:center;
+  position:relative;z-index:2}
+.kids-art{position:relative;aspect-ratio:1/1;max-width:420px;margin:0 auto;width:100%}
+.kids-art .blob{position:absolute;inset:0;border-radius:50% 50% 46% 54%/52% 46% 54% 48%;
+  background:linear-gradient(150deg,var(--rose-l),var(--mist))}
+.kids-art .blob2{position:absolute;inset:12% 6% 6% 12%;border-radius:54% 46% 52% 48%/48% 54% 46% 52%;
+  border:2px solid rgba(255,253,252,.7)}
+.kids-art .tooth{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.kids-art .tooth svg{width:46%;height:46%;fill:none;stroke:var(--rose-dd);stroke-width:1.3;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.kids ul{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:13px}
+.kids li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--ink);line-height:1.55}
+.kids li svg{flex:0 0 auto;width:19px;height:19px;margin-top:2px;fill:none;stroke:var(--rose-dd);
+  stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* Processo */
+.feature .eyebrow,.kids .eyebrow,.feature .sign{color:#6f4a42}
+
+/* ---------- como funciona ---------- */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
-.step{padding:38px 30px 0;border-left:1px solid var(--line)}
+.step{padding:36px 28px 0;border-left:1px solid var(--line)}
 .step:first-child{border-left:none;padding-left:0}
-.step .n{
-  width:34px;height:34px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-size:13px;font-weight:600;
-  background:var(--bg-2);color:var(--ink);
-  margin-bottom:20px;
-}
-.step h3{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+.step .n{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;background:var(--soft);color:var(--rose-dd);margin-bottom:20px;
+  font-variant-numeric:tabular-nums}
+.step h3{font-size:17.5px;font-weight:600;letter-spacing:-.02em;margin-bottom:9px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .step p{font-size:14.5px;color:var(--ink-2);line-height:1.6}
 
-/* Contato */
-.contact{background:var(--ink);color:#f6f2ee;border-radius:28px;overflow:hidden}
-.contact-in{display:grid;grid-template-columns:1fr 1fr;gap:0}
-.contact-copy{padding:64px 56px}
-.contact-copy .eyebrow{color:var(--rose)}
-.contact-copy h2{color:#f6f2ee;font-size:clamp(28px,3.4vw,42px)}
-.contact-copy p{color:#b8aea6;font-size:16px;line-height:1.6;margin-bottom:30px;max-width:380px}
-.btn-light{
-  display:inline-flex;align-items:center;gap:10px;
-  font-size:15px;font-weight:600;color:var(--ink);background:#f6f2ee;
-  padding:15px 28px;border-radius:100px;
-  transition:transform .35s cubic-bezier(.2,.7,.3,1),background .3s;
-}
+/* ---------- avaliacoes ---------- */
+.rep .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px 26px 26px;
+  display:flex;flex-direction:column;gap:14px;transition:transform .45s var(--ease),box-shadow .45s}
+.q:hover{transform:translateY(-4px);box-shadow:0 28px 56px -36px rgba(61,51,47,.45)}
+.q .mark{font-family:Georgia,serif;font-size:38px;line-height:.6;color:var(--rose);opacity:.65}
+.q p{font-size:15.5px;line-height:1.6;color:var(--ink-2);flex:1}
+.q .who{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+
+/* ---------- contato escuro-rosado ---------- */
+.contact{background:var(--rose-dd);color:#fff8f5;border-radius:34px;overflow:hidden;position:relative}
+.contact-in{display:grid;grid-template-columns:1.05fr .95fr}
+.contact-copy{padding:clamp(34px,4.4vw,62px)}
+.contact-copy .eyebrow{color:#fff8f5}
+.contact-copy h2{color:#fff8f5;font-size:clamp(26px,3.3vw,40px);margin-bottom:16px}
+.contact-copy p{color:#fff8f5;font-size:16px;line-height:1.6;margin-bottom:30px;max-width:360px}
+.btn-light{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--rose-dd);
+  background:#fff8f5;padding:16px 30px;border-radius:100px;
+  transition:transform .35s var(--ease),background .3s}
 .btn-light:hover{background:#fff;transform:translateY(-2px)}
-.btn-light svg{width:16px;height:16px;fill:currentColor}
-.contact-info{padding:64px 56px;border-left:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:26px}
-.ci .lbl{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8e837a;margin-bottom:7px}
-.ci .val{font-size:15.5px;line-height:1.55;color:#f6f2ee}
+.btn-light svg{width:17px;height:17px;fill:currentColor}
+.contact-info{padding:clamp(34px,4.4vw,62px);border-left:1px solid rgba(255,248,245,.2);
+  display:flex;flex-direction:column;gap:22px}
+.ci .lbl{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:#fff8f5;margin-bottom:6px}
+.ci .val{font-size:15.5px;line-height:1.55;color:#fff8f5}
 .ci a{transition:opacity .25s}
-.ci a:hover{opacity:.7}
+.ci a:hover{opacity:.75}
 
-/* Distância até a clínica */
-.loc{position:relative}
-.loc-btn{
-  margin-top:10px;display:inline-flex;align-items:center;gap:7px;
-  font-family:inherit;font-size:12.5px;font-weight:600;color:#f6f2ee;
-  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
-  padding:9px 15px;border-radius:100px;cursor:pointer;
-  transition:background .25s,border-color .25s,transform .25s;
-}
-.loc-btn:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.32);transform:translateY(-1px)}
-.loc-btn:disabled{opacity:.5;cursor:default;transform:none}
-.loc-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#loc-text{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;line-height:1.4}
-#loc-text .km{font-size:26px;font-weight:600;letter-spacing:-.035em}
-#loc-text .km.sep{font-size:15px;font-weight:500;color:#b8aea6}
-#loc-text .muted{font-size:13.5px;color:#b8aea6;font-weight:400}
-#loc-text .go{
-  display:inline-flex;align-items:center;gap:6px;margin-top:8px;
-  font-size:13px;font-weight:600;color:#f6f2ee;border-bottom:1px solid rgba(255,255,255,.35);
-  padding-bottom:2px;transition:border-color .25s,color .25s;
-}
-#loc-text .go:hover{color:#fff;border-color:#fff}
-#loc-text .err{font-size:13.5px;color:#c9bdb4;line-height:1.5;max-width:280px}
-.loc-tip{font-size:11.5px;color:#8e837a;margin-top:9px;line-height:1.45;max-width:280px}
+/* ---------- rodape ---------- */
+footer{padding:48px 0 60px;font-size:12.5px;color:var(--ink-2)}
+footer .wrap{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;align-items:flex-start}
+footer b{font-weight:600;color:var(--ink)}
+footer .fcol{display:flex;flex-direction:column;gap:5px}
+footer img{height:26px;width:auto;margin-bottom:6px}
 
-footer{padding:44px 0 54px;font-size:12.5px;color:var(--ink-3)}
-footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
-footer img{height:24px;opacity:.55}
-
-/* WhatsApp */
-.zap{
-  position:fixed;bottom:24px;right:24px;z-index:45;
-  width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 12px 28px -8px rgba(37,211,102,.65);
-  transition:transform .35s cubic-bezier(.2,.7,.3,1);
-}
+/* ---------- whatsapp flutuante ---------- */
+.zap{position:fixed;bottom:22px;right:22px;z-index:70;width:58px;height:58px;border-radius:50%;
+  background:#25d366;color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 14px 30px -10px rgba(37,211,102,.7);transition:transform .35s var(--ease)}
 .zap:hover{transform:scale(1.08)}
 .zap svg{width:30px;height:30px;fill:currentColor}
 
-/* ---------- Animação de entrada ---------- */
-.rev{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.16,.8,.28,1),transform .9s cubic-bezier(.16,.8,.28,1)}
-.rev.in{opacity:1;transform:none}
-.rev.d1{transition-delay:.09s}
-.rev.d2{transition-delay:.18s}
-.rev.d3{transition-delay:.27s}
-.rev.d4{transition-delay:.36s}
+:focus-visible{outline:2px solid var(--rose-dd);outline-offset:3px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);
+  white-space:nowrap;border:0}
 
-:focus-visible{outline:2px solid var(--rose-2);outline-offset:3px;border-radius:8px}
-
-/* ---------- Responsivo ---------- */
-@media(max-width:960px){
+/* ---------- responsivo ---------- */
+@media(max-width:980px){
   .menu{display:none}
-  .hero{padding-top:100px}
-  .hero-grid{grid-template-columns:1fr;gap:36px;min-height:0}
-  .hero-copy{padding-bottom:0}
-  .hero-media{height:440px;min-height:0;order:-1}
-  .badge-rate{left:14px;bottom:14px;padding:13px 16px}
-  .facts .wrap{grid-template-columns:repeat(2,1fr);row-gap:34px;padding-top:30px;padding-bottom:30px}
-  .fact:nth-child(3){border-left:none;padding-left:0}
-  .fact{padding-left:18px}
-  section{padding:76px 0}
-  .head{flex-direction:column;align-items:flex-start;gap:20px;margin-bottom:40px}
-  .row{grid-template-columns:38px 1fr;gap:14px;padding:24px 0}
-  .row p{grid-column:2}
-  .row .ic{display:none}
-  .row:hover{padding-left:0;padding-right:0}
+  .hero{padding-top:calc(70px + 20px)}
+  .hero-grid{grid-template-columns:1fr;gap:34px;min-height:0}
+  .hero-photo{height:min(78vw,430px);min-height:320px;order:-1}
+  .photo-frame img{object-position:50% 62%}
+  .photo-frame{border-radius:28px 28px 28px 90px}
+  .badge-rate{left:12px;bottom:12px;padding:12px 15px}
+  .treat-grid{grid-template-columns:repeat(2,1fr)}
+  .kids-grid{grid-template-columns:1fr;gap:34px}
+  .kids-art{max-width:320px}
+  .contact-in{grid-template-columns:1fr}
+  .contact-info{border-left:none;border-top:1px solid rgba(255,248,245,.2)}
+  .steps{grid-template-columns:1fr}
+  .step{border-left:none;padding:28px 0 0;border-top:1px solid var(--line)}
+  .step:first-child{border-top:none;padding-top:0}
+  section{padding:clamp(52px,9vw,76px) 0}
+}
+@media(max-width:700px){
+  .treat-grid{grid-template-columns:1fr}
+  .rep .quotes{grid-template-columns:1fr}
   .gal-grid{grid-template-columns:repeat(2,1fr)}
   .shot.big{grid-column:span 2;grid-row:auto;aspect-ratio:4/3}
-  .quotes{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr;border-top:none}
-  .step{border-left:none;border-top:1px solid var(--line);padding:26px 0 0}
-  .contact{border-radius:22px}
-  .contact-in{grid-template-columns:1fr}
-  .contact-copy{padding:44px 26px}
-  .contact-info{padding:34px 26px;border-left:none;border-top:1px solid rgba(255,255,255,.1)}
+  .trust .wrap{grid-template-columns:1fr;gap:0;padding:0 24px}
+  .trust .t{border-left:none;border-top:1px solid var(--line);padding:18px 0;text-align:left}
+  .trust .t:first-child{border-top:none}
+  .hero-actions{gap:18px}
+  .btn-main,.btn-light{width:100%;justify-content:center}
+  .pill{padding:10px 15px;font-size:11px}
+  .top .wrap{padding:0 16px}
+  footer .wrap{flex-direction:column}
 }
+@media(max-width:400px){
+  .wrap{padding:0 18px}
+}
+
+/* ---------- acessibilidade: movimento ---------- */
 @media(prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-  .rev{opacity:1;transform:none}
   html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;transition-delay:0s!important}
+  .rev,.hero-photo,.hero-photo .photo-frame img,.hero-photo .badge-rate,.hero-photo .hero-teeth{
+    opacity:1!important;transform:none!important}
+  .arc{transform:none!important}
+  .progress{display:none}
+  .treat:hover,.q:hover{transform:none}
+  .shot:hover img{transform:none}
+}
+@media(max-width:520px){
+  .photo-frame img{object-position:54% 72%}
 }
 </style>
 </head>
 <body>
 
+<div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+
 <header class="top" id="top">
   <div class="wrap">
-    <a class="brand" href="#inicio">
-      <img src="assets/logo.png" alt="Le Blanc Odontologia Estética">
+    <a class="brand" href="#inicio" aria-label="Le Blanc Odontologia Estética, ir para o início">
+      <img src="assets/logo.png" alt="Le Blanc Odontologia Estética" width="416" height="283">
     </a>
-    <nav class="menu">
+    <nav class="menu" aria-label="Navegação principal">
       <a href="#tratamentos">Tratamentos</a>
       <a href="#clinica">A clínica</a>
-      <a href="#avaliacoes">Avaliações</a>
-      <a href="#contato">Contato</a>
+      <a href="#infantil">Infantil</a>
+      <a href="#local">Onde fica</a>
     </nav>
-    <a class="cta-top" href="https://wa.me/5547992845239?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20agendar%20uma%20avalia%C3%A7%C3%A3o" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.96 1.35-.54.06-1.05.24-3.53-.73-2.99-1.18-4.87-4.26-5.02-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.32.4-.46.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.69 2.11 1.16 1.03 2.13 1.35 2.43 1.5.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.35.07.13.07.76-.17 1.44z"/></svg>
-      Agendar
+    <a class="pill" href="https://wa.me/5547992845239?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20agendar%20uma%20avalia%C3%A7%C3%A3o" target="_blank" rel="noopener">
+      Agende agora
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </div>
 </header>
 
-<main>
-<div class="hero" id="inicio">
+<main id="inicio">
+
+<section class="hero" id="hero">
+  <div class="arcs" aria-hidden="true">
+    <span class="arc a1" data-par="-0.14"></span>
+    <span class="arc a2" data-par="0.10"></span>
+    <span class="arc a3" data-par="-0.08"></span>
+  </div>
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <div class="kicker"><span class="pip"></span> Centro de Ibirama · SC</div>
-      <h1>Odontologia estética<br>feita <span class="soft">com calma</span>.</h1>
-      <p>Aqui o tratamento começa pela conversa. Entendemos o que você quer mudar, explicamos o que é possível e só então começamos. Sem pressa e sem surpresa no valor.</p>
-      <div class="hero-actions">
+      <div class="eyebrow rev"><span class="dot"></span>Odontologia estética · Ibirama, SC</div>
+      <h1 class="rev d1">O sorriso que você tanto busca <span class="hand">está aqui.</span></h1>
+      <p class="hero-sub rev d2">Odontologia estética feita com calma, no centro de Ibirama. Avaliação antes de qualquer procedimento, sempre.</p>
+      <div class="hero-actions rev d3">
         <a class="btn-main" href="https://wa.me/5547992845239?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20agendar%20uma%20avalia%C3%A7%C3%A3o" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.96 1.35-.54.06-1.05.24-3.53-.73-2.99-1.18-4.87-4.26-5.02-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.32.4-.46.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.69 2.11 1.16 1.03 2.13 1.35 2.43 1.5.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.35.07.13.07.76-.17 1.44z"/></svg>
-          Agendar avaliação
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.96 1.35-.54.06-1.05.24-3.53-.73-2.99-1.18-4.87-4.26-5.02-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.32.4-.46.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.69 2.11 1.16 1.03 2.13 1.35 2.43 1.5.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.35.07.13.07.76-.17 1.44z"/></svg> Agendar avaliação
         </a>
-        <a class="btn-ghost" href="#clinica">Conhecer a clínica
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <a class="btn-ghost" href="#tratamentos">Ver os tratamentos
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </a>
       </div>
     </div>
-    <div class="hero-media">
+    <div class="hero-photo" id="hero-photo">
       <div class="photo-frame">
-        <img src="assets/foto-recepcao.jpg" alt="Recepção da Le Blanc Odontologia Estética, com balcão de madeira iluminado e o nome da clínica na parede">
+        <img src="assets/foto-recepcao-wide.jpg" fetchpriority="high" decoding="async"
+             alt="Recepção da Le Blanc Odontologia Estética, com balcão de madeira iluminado e o nome da clínica na parede">
       </div>
       <div class="badge-rate">
         <div>
-          <div class="n">5,0</div>
-          <div class="s">★★★★★</div>
+          <div class="n"><span class="count" data-to="5" data-dec="1">5,0</span></div>
+          <div class="s" aria-hidden="true">★★★★★</div>
         </div>
-        <div class="l">59 avaliações no Google</div>
+        <div class="l"><span class="count" data-to="59">59</span> avaliações no Google</div>
+      </div>
+      <div class="hero-teeth" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c3.6 0 6.2 2.3 6.2 5.4 0 2.1-.7 3.3-1 5.6-.3 2.4-.4 6.6-2 6.6-1.2 0-1.4-3.5-2-5-.3-.7-.7-1.1-1.2-1.1s-.9.4-1.2 1.1c-.6 1.5-.8 5-2 5-1.6 0-1.7-4.2-2-6.6-.3-2.3-1-3.5-1-5.6C5.8 5.5 8.4 3.2 12 3.2Z"/></svg>
       </div>
     </div>
   </div>
-</div>
+</section>
 
-<div class="facts">
+<div class="trust">
   <div class="wrap">
-    <div class="fact rev"><div class="k">5,0</div><div class="v">Nota no Google</div></div>
-    <div class="fact rev d1"><div class="k">59</div><div class="v">Avaliações de pacientes</div></div>
-    <div class="fact rev d2"><div class="k">100%</div><div class="v">Avaliações 5 estrelas</div></div>
-    <div class="fact rev d3"><div class="k">Centro</div><div class="v">Ibirama · Santa Catarina</div></div>
+    <div class="t rev"><div class="k"><span class="count" data-to="5" data-dec="1">5,0</span></div><div class="v">Nota no Google</div></div>
+    <div class="t rev d1"><div class="k"><span class="count" data-to="59">59</span></div><div class="v">Avaliações de pacientes</div></div>
+    <div class="t rev d2"><div class="k"><small>CRO/SC</small> 19735</div><div class="v">Responsável técnica</div></div>
   </div>
 </div>
 
 <section id="tratamentos">
   <div class="wrap">
-    <div class="head">
-      <div class="rev">
-        <div class="eyebrow">Tratamentos</div>
-        <h2>O que fazemos</h2>
-      </div>
-      <p class="sub rev d1">Cada plano começa por uma avaliação. Você recebe o passo a passo e o valor antes de qualquer procedimento.</p>
+    <div class="head rev">
+      <div class="eyebrow"><span class="dot"></span>Tratamentos</div>
+      <h2>O que a Le Blanc faz</h2>
+      <p class="sub">Cada plano começa por uma avaliação. Você recebe o passo a passo e o valor antes de qualquer procedimento.</p>
     </div>
-
-    <div class="list">
-      <div class="row rev">
-        <div class="idx">01</div>
+    <div class="treat-grid">
+      <article class="treat rev d1">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c3.6 0 6.2 2.3 6.2 5.4 0 2.1-.7 3.3-1 5.6-.3 2.4-.4 6.6-2 6.6-1.2 0-1.4-3.5-2-5-.3-.7-.7-1.1-1.2-1.1s-.9.4-1.2 1.1c-.6 1.5-.8 5-2 5-1.6 0-1.7-4.2-2-6.6-.3-2.3-1-3.5-1-5.6C5.8 5.5 8.4 3.2 12 3.2Z"/></svg></div>
         <h3>Lentes e facetas</h3>
-        <p>Lâminas finas de porcelana que corrigem forma e cor preservando a maior parte do dente.</p>
-        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3c3.5 0 6 2.2 6 5.2 0 2-.6 3.2-.9 5.4-.3 2.3-.4 6.4-1.9 6.4-1.2 0-1.4-3.4-2-4.8-.3-.7-.7-1.1-1.2-1.1s-.9.4-1.2 1.1c-.6 1.4-.8 4.8-2 4.8-1.5 0-1.6-4.1-1.9-6.4C6.6 11.4 6 10.2 6 8.2 6 5.2 8.5 3 12 3Z"/></svg></div>
-      </div>
-      <div class="row rev">
-        <div class="idx">02</div>
+        <p>Lâminas finas coladas no dente. Corrige forma e cor sem desgastar o que é saudável.</p>
+      </article>
+      <article class="treat rev d2">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M4.2 7.5l1.6 1.6M18.2 14.9l1.6 1.6M3 12h2.2M18.8 12H21M4.2 16.5l1.6-1.6M18.2 9.1l1.6-1.6"/></svg></div>
         <h3>Clareamento</h3>
-        <p>Protocolo em consultório combinado com o caseiro, controlando a sensibilidade semana a semana.</p>
-        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M4.2 7.2l1.4 1.4M18.4 15.4l1.4 1.4M3 12h2M19 12h2M4.2 16.8l1.4-1.4M18.4 8.6l1.4-1.4"/><circle cx="12" cy="12" r="3.4"/></svg></div>
-      </div>
-      <div class="row rev">
-        <div class="idx">03</div>
+        <p>Gel clareador com moldeira feita para a sua arcada. Acompanhado no consultório.</p>
+      </article>
+      <article class="treat rev d3">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v6.2M9.2 9.7h5.6"/><path d="M9.6 12.4h4.9l-.5 6.6a1.5 1.5 0 0 1-1.5 1.4h-.9a1.5 1.5 0 0 1-1.5-1.4l-.5-6.6Z"/></svg></div>
         <h3>Implantes</h3>
-        <p>Reposição de dentes com planejamento digital e acompanhamento de cada etapa da cicatrização.</p>
-        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v7M9 10h6M9.5 13h5l-.6 6.5a1.4 1.4 0 0 1-1.4 1.2h-1a1.4 1.4 0 0 1-1.4-1.2L9.5 13Z"/></svg></div>
-      </div>
-      <div class="row rev">
-        <div class="idx">04</div>
+        <p>Reposição do dente perdido, com planejamento antes da cirurgia.</p>
+      </article>
+      <article class="treat rev d4">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8 12c0-2.3 3.7-4.2 8.2-4.2s8.2 1.9 8.2 4.2-3.7 4.2-8.2 4.2S3.8 14.3 3.8 12Z"/><path d="M7 9v6M12 8.2v7.6M17 9v6"/></svg></div>
         <h3>Ortodontia invisível</h3>
-        <p>Alinhadores transparentes, discretos na rotina e no trabalho, trocados em consultas curtas.</p>
-        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12c0-2.2 3.6-4 8-4s8 1.8 8 4-3.6 4-8 4-8-1.8-8-4Z"/><path d="M7 8.6v6.8M12 8v8M17 8.6v6.8"/></svg></div>
-      </div>
-      <div class="row rev">
-        <div class="idx">05</div>
+        <p>Alinhadores transparentes. Some na frente dos outros.</p>
+      </article>
+      <article class="treat rev d5">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 20.5 18 8a2.1 2.1 0 0 0-3-3L2.5 17.5v3h3Z"/><path d="m13.5 6.5 4 4"/></svg></div>
         <h3>Restaurações estéticas</h3>
-        <p>Resina aplicada em camadas para devolver formato e brilho com aparência natural.</p>
-        <div class="ic"><svg viewBox="0 0 24 24"><path d="M6 20 18.5 7.5a2.1 2.1 0 0 0-3-3L3 17v3h3Z"/><path d="M14 6l4 4"/></svg></div>
-      </div>
-      <div class="row rev">
-        <div class="idx">06</div>
+        <p>Resina na cor do seu dente, para fechar fratura e cárie sem aparecer.</p>
+      </article>
+      <article class="treat rev d6">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.2-3.8-7.2-9.2A4.1 4.1 0 0 1 12 9.2a4.1 4.1 0 0 1 7.2 2.6C19.2 17.2 12 21 12 21Z"/></svg></div>
         <h3>Profilaxia e prevenção</h3>
-        <p>Limpeza profissional e acompanhamento periódico, a base de qualquer sorriso que dura.</p>
-        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-3.7-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 12c0 5.3-7 9-7 9Z"/></svg></div>
-      </div>
+        <p>Limpeza e orientação. É o cuidado que evita o tratamento grande.</p>
+      </article>
+      <article class="treat rev d7">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5c0-1.6 1.5-2.6 3.2-2.6 1.8 0 2.3 1 3.8 1s2-1 3.8-1C17.5 6.9 19 7.9 19 9.5c0 3.6-1.4 8.3-3.4 8.3-1.3 0-1.5-2.9-3.6-2.9s-2.3 2.9-3.6 2.9C6.4 17.8 5 13.1 5 9.5Z"/></svg></div>
+        <h3>Bruxismo</h3>
+        <p>Para quem aperta ou range os dentes dormindo. Protege o esmalte e alivia a dor.</p>
+      </article>
+      <article class="treat rev d8">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10.5c0-2.6 2.7-4.6 6-4.6s6 2 6 4.6"/><path d="M4.5 13.5h15v2.2a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3v-2.2Z"/><path d="M8.4 13.5v2.4M12 13.5v2.4M15.6 13.5v2.4"/></svg></div>
+        <h3>Próteses</h3>
+        <p>Recupera estética, mastigação e fala. Ajuste personalizado para cada boca.</p>
+      </article>
+      <article class="treat rev d8">
+        <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 20c0-3.3 2.9-5.6 6.5-5.6s6.5 2.3 6.5 5.6"/><path d="M9.4 8.6h.01M14.6 8.6h.01"/></svg></div>
+        <h3>Odontopediatria</h3>
+        <p>Saúde bucal infantil com paciência. A primeira consulta sem medo.</p>
+      </article>
     </div>
+  </div>
+</section>
+
+<section class="feature" id="estetica">
+  <div class="arcs" aria-hidden="true">
+    <span class="arc a2" data-par="0.12"></span>
+    <span class="arc a4" data-par="-0.10"></span>
+  </div>
+  <div class="wrap">
+    <div class="eyebrow rev" style="justify-content:center"><span class="dot"></span>Estética</div>
+    <h2 class="rev d1">Tudo passa. Menos a vontade de fazer <span class="hand">clareamento.</span></h2>
+    <p class="sub rev d2">Um tom a mais muda a foto, o vídeo e a primeira impressão. A avaliação mostra quanto dá para clarear no seu caso.</p>
+    <span class="sign rev d3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c3.6 0 6.2 2.3 6.2 5.4 0 2.1-.7 3.3-1 5.6-.3 2.4-.4 6.6-2 6.6-1.2 0-1.4-3.5-2-5-.3-.7-.7-1.1-1.2-1.1s-.9.4-1.2 1.1c-.6 1.5-.8 5-2 5-1.6 0-1.7-4.2-2-6.6-.3-2.3-1-3.5-1-5.6C5.8 5.5 8.4 3.2 12 3.2Z"/></svg> Avaliação antes do procedimento</span>
   </div>
 </section>
 
 <section class="gal" id="clinica">
   <div class="wrap">
-    <div class="head">
-      <div class="rev">
-        <div class="eyebrow">A clínica</div>
-        <h2>Onde você vai ser atendido</h2>
-      </div>
-      <p class="sub rev d1">Salas claras, ambiente reservado e um café enquanto você espera. Fotos do espaço, sem montagem.</p>
+    <div class="head rev">
+      <div class="eyebrow"><span class="dot"></span>A clínica</div>
+      <h2>Um espaço calmo, no centro de Ibirama</h2>
+      <p class="sub">Recepção, cadeira e equipamento próprios. Sem corredor apertado e sem pressa na consulta.</p>
     </div>
-
     <div class="gal-grid">
       <div class="shot big rev">
-        <img src="assets/foto-recepcao-wide.jpg" alt="Recepção da Le Blanc com o nome em relevo na parede e balcão de madeira iluminado">
+        <img src="assets/foto-recepcao-wide.jpg" alt="Recepção da Le Blanc com o nome em relevo na parede e o balcão de madeira iluminado" loading="lazy" decoding="async">
         <div class="cap">Recepção</div>
       </div>
       <div class="shot sq rev d1">
-        <img src="assets/foto-fachada.jpg" alt="Fachada da clínica na R. 15 de Novembro, centro de Ibirama">
-        <div class="cap">Fachada</div>
+        <img src="assets/foto-recepcao-card.jpg" alt="Recepção da Le Blanc vista de frente, com o balcão de madeira e as luminárias pendentes" loading="lazy" decoding="async">
+        <div class="cap">Recepção</div>
       </div>
-      <div class="shot sq rev d2">
-        <img src="assets/foto-recepcao.jpg" alt="Detalhe da parede da recepção, com o nome Le Blanc e iluminação pendente">
-        <div class="cap">Detalhe</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="avaliacoes">
-  <div class="wrap">
-    <div class="head">
-      <div class="rev">
-        <div class="eyebrow">Avaliações</div>
-        <h2>Reputação construída no atendimento</h2>
-      </div>
-      <p class="sub rev d1">Nota 5,0 com 59 avaliações no perfil público do Google. Os comentários estão abertos para leitura.</p>
-    </div>
-
-    <div class="quotes">
-      <div class="q rev">
-        <div class="k">5,0</div>
-        <p>Nota no perfil público do Google, com 59 avaliações registradas.</p>
-        <div class="who"><b>Dado do perfil público</b></div>
-      </div>
-      <div class="q rev d1">
-        <div class="k">59</div>
-        <p>Avaliações de pacientes no Google. A clínica não tem site próprio hoje: a reputação está apenas no perfil.</p>
-        <div class="who"><b>Dado do perfil público</b></div>
-      </div>
-      <div class="q rev d2">
-        <div class="k">Centro</div>
-        <p>Clínica de odontologia estética no centro de Ibirama. O agendamento começa por uma conversa no WhatsApp.</p>
-        <div class="who"><b>Como a clínica se apresenta</b></div>
+      <div class="shot sq det rev d2">
+        <img src="assets/foto-detalhe.jpg" alt="Parede da recepção da Le Blanc com o nome em relevo, a luz pendente e os quadros da sala de espera ao lado" loading="lazy" decoding="async">
+        <div class="cap">Sala de espera</div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="processo" style="padding-top:0">
+<section class="kids" id="infantil">
+  <div class="wrap kids-grid">
+    <div class="kids-copy">
+      <div class="eyebrow rev"><span class="dot"></span>Infantil</div>
+      <h2 class="rev d1">O sorriso das próximas gerações começa aqui</h2>
+      <p class="sub rev d2">A primeira consulta define como a criança vai encarar dentista pelo resto da vida. A gente faz essa consulta com tempo e sem susto.</p>
+      <ul>
+        <li class="rev d3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span>Primeira consulta dentro do tempo da criança.</span></li>
+        <li class="rev d4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span>Orientação de escovação para os pais.</span></li>
+        <li class="rev d5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.5 5 5L20 6.5"/></svg><span>Acompanhamento do crescimento da dentição.</span></li>
+      </ul>
+    </div>
+    <div class="kids-art rev d2">
+      <div class="blob" aria-hidden="true"></div>
+      <div class="blob2" aria-hidden="true"></div>
+      <div class="tooth" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c3.6 0 6.2 2.3 6.2 5.4 0 2.1-.7 3.3-1 5.6-.3 2.4-.4 6.6-2 6.6-1.2 0-1.4-3.5-2-5-.3-.7-.7-1.1-1.2-1.1s-.9.4-1.2 1.1c-.6 1.5-.8 5-2 5-1.6 0-1.7-4.2-2-6.6-.3-2.3-1-3.5-1-5.6C5.8 5.5 8.4 3.2 12 3.2Z"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="como">
   <div class="wrap">
-    <h2 class="rev" style="margin-bottom:46px">Como funciona</h2>
+    <div class="head rev">
+      <div class="eyebrow"><span class="dot"></span>Como funciona</div>
+      <h2>Três passos, sem surpresa</h2>
+    </div>
     <div class="steps">
       <div class="step rev">
-        <div class="n">1</div>
+        <div class="n">01</div>
         <h3>Conversa no WhatsApp</h3>
-        <p>Você conta o que te incomoda. Respondemos no horário comercial, sem robô e sem enrolação.</p>
+        <p>Você conta o que te incomoda. Sem compromisso e sem custo.</p>
       </div>
       <div class="step rev d1">
-        <div class="n">2</div>
-        <h3>Avaliação com valor</h3>
-        <p>Exame na clínica e plano por escrito, com etapas e valores antes de qualquer procedimento.</p>
+        <div class="n">02</div>
+        <h3>Avaliação no consultório</h3>
+        <p>Exame e plano por escrito, com o valor antes de começar.</p>
       </div>
       <div class="step rev d2">
-        <div class="n">3</div>
+        <div class="n">03</div>
         <h3>Tratamento acompanhado</h3>
-        <p>Sessões com horário marcado e revisão da evolução a cada etapa concluída.</p>
+        <p>A mesma pessoa te atende e te acompanha até o fim.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section id="contato" style="padding-top:0">
+<section class="rep" id="avaliacoes">
   <div class="wrap">
-    <div class="contact rev">
-      <div class="contact-in">
-        <div class="contact-copy">
-          <div class="eyebrow">Contato</div>
-          <h2>Comece pela avaliação</h2>
-          <p>Sem compromisso. Você sai sabendo o que pode melhorar, quanto tempo leva e quanto custa.</p>
-          <a class="btn-light" href="https://wa.me/5547992845239?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20agendar%20uma%20avalia%C3%A7%C3%A3o" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.96 1.35-.54.06-1.05.24-3.53-.73-2.99-1.18-4.87-4.26-5.02-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.32.4-.46.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.69 2.11 1.16 1.03 2.13 1.35 2.43 1.5.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.35.07.13.07.76-.17 1.44z"/></svg>
-            Agendar pelo WhatsApp
-          </a>
-        </div>
-        <div class="contact-info">
-          <div class="ci">
-            <div class="lbl">Endereço</div>
-            <div class="val">R. 15 de Novembro, 55 — Centro<br>Ibirama, SC · 89140-000</div>
+    <div class="head rev">
+      <div class="eyebrow"><span class="dot"></span>Reputação</div>
+      <h2>Nota 5,0 em 59 avaliações</h2>
+      <p class="sub">O que está no perfil público do Google. Os comentários ficam abertos para leitura.</p>
+    </div>
+    <div class="quotes">
+      <div class="q rev">
+        <div class="mark" aria-hidden="true">&#8220;</div>
+        <p>Nota no perfil público do Google, com 59 avaliações registradas.</p>
+        <div class="who">Dado do perfil público</div>
+      </div>
+      <div class="q rev d1">
+        <div class="mark" aria-hidden="true">&#8220;</div>
+        <p>Avaliações de pacientes no Google. A clínica não tem site próprio: a reputação está no perfil.</p>
+        <div class="who">Dado do perfil público</div>
+      </div>
+      <div class="q rev d2">
+        <div class="mark" aria-hidden="true">&#8220;</div>
+        <p>Responsável técnica: Jéssica D. Branco, inscrita no conselho regional de Santa Catarina.</p>
+        <div class="who">Responsável técnica</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="local">
+  <div class="wrap">
+    <div style="padding:0">
+      <div class="contact">
+        <div class="contact-in">
+          <div class="contact-copy">
+            <div class="eyebrow"><span class="dot"></span>Contato</div>
+            <h2>Comece pela avaliação</h2>
+            <p>É pelo WhatsApp que a agenda é marcada. Mande uma mensagem contando o que você quer tratar.</p>
+            <a class="btn-light" href="https://wa.me/5547992845239?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20agendar%20uma%20avalia%C3%A7%C3%A3o" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.46 1.32 4.96L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.06c-.24.68-1.42 1.3-1.96 1.35-.54.06-1.05.24-3.53-.73-2.99-1.18-4.87-4.26-5.02-4.46-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.03.9 2.18.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.32.4-.46.53-.15.15-.31.31-.13.61.18.3.79 1.3 1.69 2.11 1.16 1.03 2.13 1.35 2.43 1.5.3.15.47.13.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.35.07.13.07.76-.17 1.44z"/></svg> Falar no WhatsApp
+            </a>
           </div>
-          <div class="ci">
-            <div class="lbl">Telefone e WhatsApp</div>
-            <div class="val"><a href="tel:+5547992845239">(47) 99284-5239</a></div>
-          </div>
-          <div class="ci">
-            <div class="lbl">Atendimento</div>
-            <div class="val">Segunda a sexta, horário comercial<br>Somente com agendamento prévio</div>
-          </div>
-          <div class="ci loc">
-            <div class="lbl">Distância até a clínica</div>
-            <div class="val" id="loc-text">Calculando a sua distância…</div>
-            <button class="loc-btn" id="loc-btn" type="button">Ver quanto fica de você</button>
-            <div class="loc-tip">Usamos sua localização uma única vez, só para calcular a distância. Nada é guardado.</div>
+          <div class="contact-info">
+            <div class="ci">
+              <div class="lbl">Onde fica</div>
+              <div class="val">Rua XV de Novembro, 55 — Centro<br>Sala 2 · CEP 89140-000<br>Ibirama, SC</div>
+            </div>
+            <div class="ci">
+              <div class="lbl">WhatsApp e agenda</div>
+              <div class="val"><a href="https://wa.me/5547992845239?text=Ol%C3%A1%2C%20vim%20pelo%20site%20e%20quero%20agendar%20uma%20avalia%C3%A7%C3%A3o" target="_blank" rel="noopener">(47) 99284-5239</a></div>
+            </div>
+            <div class="ci">
+              <div class="lbl">Instagram</div>
+              <div class="val"><a href="https://instagram.com/odontoleblanc" target="_blank" rel="noopener">@odontoleblanc</a></div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 </section>
+
 </main>
 
 <footer>
   <div class="wrap">
-    <img src="assets/logo.png" alt="Le Blanc">
-    <div>Le Blanc Odontologia Estética · Ibirama — SC · (47) 99284-5239</div>
-    <div>Demonstração de site criada por Vinícius Odorizzi · (47) 99681-5316</div>
+    <div class="fcol">
+      <img src="assets/logo.png" alt="Le Blanc Odontologia Estética" width="416" height="283" loading="lazy">
+      <b>Le Blanc Odontologia Estética</b>
+      <span>Ibirama — SC · (47) 99284-5239</span>
+    </div>
+    <div class="fcol">
+      <span>RT: Jéssica D. Branco</span>
+      <span>CRO/SC 19735 · EPAO 3751</span>
+      <span>@odontoleblanc</span>
+    </div>
+    <div class="fcol">
+      <span>Demonstração de site criada por Vinícius Odorizzi · (47) 99681-5316</span>
+    </div>
   </div>
 </footer>
 
@@ -576,101 +651,135 @@ footer img{height:24px;opacity:.55}
 
 <script>
 (function(){
-  var top = document.getElementById('top');
-  var onScroll = function(){
-    if (window.scrollY > 40) top.classList.add('solid');
-    else top.classList.remove('solid');
-  };
-  window.addEventListener('scroll', onScroll, {passive:true});
-  onScroll();
+  'use strict';
+  var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---------- Distância até a clínica ----------
-  var CLINIC = {lat: -27.0599066, lng: -49.5194991};
-  var MAPS_DIR = 'https://www.google.com/maps/dir/?api=1&destination=Le+Blanc+Odontologia+Estetica+Ibirama';
-  var out = document.getElementById('loc-text');
-  var btn = document.getElementById('loc-btn');
-
-  function toRad(d){ return d * Math.PI / 180; }
-  function kmBetween(a, b){
-    var R = 6371;
-    var dLat = toRad(b.lat - a.lat);
-    var dLng = toRad(b.lng - a.lng);
-    var s = Math.sin(dLat/2) * Math.sin(dLat/2) +
-            Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) *
-            Math.sin(dLng/2) * Math.sin(dLng/2);
-    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
-  }
-  function fmtDist(km){
-    if (km < 1) return {big: Math.round(km * 1000) + ' m', unit: ''};
-    var v = km < 10 ? km.toFixed(1).replace('.', ',') : Math.round(km).toString();
-    return {big: v, unit: ' km'};
-  }
-  function fmtTime(km){
-    // estimativa em carro: 28 km/h media urbana + 5 min de saida
-    var min = Math.round((km / 28) * 60) + 5;
-    if (km < 1.2) min = Math.max(3, Math.round((km / 22) * 60) + 2);
-    if (min < 60) return 'cerca de ' + min + ' min de carro';
-    var h = Math.floor(min / 60), m = min % 60;
-    return 'cerca de ' + h + 'h' + (m ? String(m).padStart(2,'0') : '');
-  }
-  function setErr(msg){
-    out.innerHTML = '<span class="err">' + msg + ' <a class="go" href="' + MAPS_DIR + '" target="_blank" rel="noopener">Abrir no Google Maps →</a></span>';
+  /* ---------- 1. barra de progresso ---------- */
+  var barra = document.getElementById('progress-bar');
+  function progresso(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? (window.scrollY / h) : 0;
+    barra.style.width = Math.min(100, Math.max(0, p * 100)) + '%';
   }
 
-  function show(user){
-    var km = kmBetween(CLINIC, user);
-    var d = fmtDist(km);
-    var goLabel = km <= 12 ? 'Traçar rota até a clínica' : 'Ver no Google Maps';
-    var extra = '';
-    var tempo = '';
-    if (km < 0.35) { extra = 'Você está praticamente na porta.'; tempo = ''; }
-    else if (km < 2) { extra = 'Do seu ponto, dá para chegar a pé.'; tempo = ''; }
-    else if (km <= 12) { extra = 'Perto o suficiente para resolver hoje.'; tempo = fmtTime(km); }
-    else if (km <= 40) { extra = 'Vale marcar um horário e vir com calma.'; tempo = fmtTime(km); }
-    else { extra = 'Atendemos em Ibirama, no centro.'; tempo = ''; }
-
-    out.innerHTML =
-      '<span class="km">' + d.big + '</span>' +
-      (d.unit ? '<span class="sep">' + d.unit + '</span>' : '') +
-      '<span class="muted">de distância</span>' +
-      '<span style="flex-basis:100%;height:0"></span>' +
-      '<span class="muted">' + extra + (tempo ? ' ' + tempo : '') + '</span>' +
-      '<a class="go" href="' + MAPS_DIR + '" target="_blank" rel="noopener">' + goLabel + ' →</a>';
-    btn.style.display = 'none';
+  /* ---------- 2. header solido ao rolar ---------- */
+  var topo = document.getElementById('top');
+  function headerEstado(){
+    if (window.scrollY > 24) topo.classList.add('solid');
+    else topo.classList.remove('solid');
   }
 
-  function ask(){
-    btn.disabled = true;
-    if (!navigator.geolocation){
-      btn.style.display = 'none';
-      setErr('Seu navegador não permite calcular a distância.');
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(function(pos){
-      show({lat: pos.coords.latitude, lng: pos.coords.longitude});
-    }, function(){
-      btn.disabled = false;
-      btn.textContent = 'Tentar de novo';
-      setErr('Não conseguimos usar sua localização.');
-    }, {enableHighAccuracy:false, timeout:9000, maximumAge:600000});
-  }
-
-  btn.addEventListener('click', ask);
-  setTimeout(function(){
-    if (!btn.disabled) out.innerHTML = '<span class="muted">Ibirama, SC · centro · em frente à R. 15 de Novembro</span>';
-  }, 2200);
-
-  var els = document.querySelectorAll('.rev');
-  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    els.forEach(function(e){ e.classList.add('in'); });
-    return;
-  }
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+  var tick = false;
+  function aoRolar(){
+    if (tick) return;
+    tick = true;
+    requestAnimationFrame(function(){
+      progresso(); headerEstado(); parallax();
+      tick = false;
     });
-  }, {rootMargin:'0px 0px -12% 0px', threshold:0.12});
-  els.forEach(function(e){ io.observe(e); });
+  }
+  window.addEventListener('scroll', aoRolar, {passive:true});
+  progresso(); headerEstado();
+
+  /* ---------- 3. parallax leve nos arcos ---------- */
+  var arcos = [].slice.call(document.querySelectorAll('.arc[data-par]'));
+  function parallax(){
+    if (reduz || !arcos.length) return;
+    var y = window.scrollY;
+    if (y > 2400) return;
+    arcos.forEach(function(a){
+      var f = parseFloat(a.getAttribute('data-par')) || 0;
+      a.style.transform = 'translate3d(0,' + (y * f).toFixed(1) + 'px,0)';
+    });
+  }
+  parallax();
+
+  /* ---------- 4. reveal com stagger ---------- */
+  var alvos = [].slice.call(document.querySelectorAll('.rev'));
+  var heroPhoto = document.getElementById('hero-photo');
+
+  function revelar(el){ el.classList.add('in'); }
+
+  if (reduz || !('IntersectionObserver' in window)) {
+    alvos.forEach(revelar);
+    if (heroPhoto) heroPhoto.classList.add('in');
+  } else {
+    var io = new IntersectionObserver(function(entradas){
+      entradas.forEach(function(en){
+        if (en.isIntersecting){ revelar(en.target); io.unobserve(en.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});
+    alvos.forEach(function(el){ io.observe(el); });
+
+    /* entrada do hero: foto e cascata do texto */
+    requestAnimationFrame(function(){
+      if (heroPhoto) heroPhoto.classList.add('in');
+      var heroReveals = [].slice.call(document.querySelectorAll('.hero-copy .rev'));
+      heroReveals.forEach(function(el, i){
+        setTimeout(function(){ revelar(el); }, 120 + i * 130);
+      });
+    });
+  }
+
+  /* rede de seguranca: se algo ficou invisivel (print, bot, falha do observer), libera */
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      var h = window.innerHeight;
+      alvos.forEach(function(el){
+        var r = el.getBoundingClientRect();
+        if (r.top < h * 1.2) revelar(el);
+      });
+    }, 900);
+  });
+
+  /* ---------- 5. contadores animados ---------- */
+  var numeros = [].slice.call(document.querySelectorAll('.count'));
+  function formata(v, casas){
+    return v.toFixed(casas).replace('.', ',');
+  }
+  function animarNumero(el){
+    var alvo = parseFloat(el.getAttribute('data-to')) || 0;
+    var casas = parseInt(el.getAttribute('data-dec') || '0', 10);
+    if (reduz){ el.textContent = formata(alvo, casas); return; }
+    var ini = 0, dur = 1400, t0 = null;
+    function passo(t){
+      if (t0 === null) t0 = t;
+      var p = Math.min(1, (t - t0) / dur);
+      var suave = 1 - Math.pow(1 - p, 3);
+      el.textContent = formata(ini + (alvo - ini) * suave, casas);
+      if (p < 1) requestAnimationFrame(passo);
+      else el.textContent = formata(alvo, casas);
+    }
+    requestAnimationFrame(passo);
+  }
+  if ('IntersectionObserver' in window && !reduz){
+    var ioc = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if (en.isIntersecting){ animarNumero(en.target); ioc.unobserve(en.target); }
+      });
+    }, {threshold:0.5});
+    numeros.forEach(function(n){ ioc.observe(n); });
+  }
+
+  /* ---------- 6. foto do hero decodificada ---------- */
+  var fotoHero = document.querySelector('.photo-frame img');
+  if (fotoHero){
+    if (fotoHero.complete) fotoHero.classList.add('loaded');
+    else fotoHero.addEventListener('load', function(){ fotoHero.classList.add('loaded'); });
+  }
+
+  /* ---------- 7. rolagem suave dos links internos ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(ev){
+      var id = a.getAttribute('href');
+      if (id === '#' || id.length < 2) return;
+      var alvo = document.querySelector(id);
+      if (!alvo) return;
+      ev.preventDefault();
+      var y = alvo.getBoundingClientRect().top + window.scrollY - 62;
+      window.scrollTo({top:y, behavior: reduz ? 'auto' : 'smooth'});
+    });
+  });
 })();
 </script>
 </body>
