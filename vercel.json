@@ -153,6 +153,14 @@
     {
       "source": "/cidade/",
       "destination": "/cidade/index.html"
+    },
+    {
+      "source": "/contratos",
+      "destination": "/contratos/index.html"
+    },
+    {
+      "source": "/contratos/",
+      "destination": "/contratos/index.html"
     }
   ],
   "headers": [

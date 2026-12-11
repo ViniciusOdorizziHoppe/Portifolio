@@ -1,0 +1,1497 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Gerador de Contrato · Univida Convênios</title><meta name="description" content="Preencha o contrato do plano de convênios direto no navegador, com relação de dependentes, e imprima em PDF. Nada é enviado para nenhum servidor.">
+<meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0f172a">
+<style>
+  :root{
+    --tinta:#0f172a; --papel:#ffffff; --fundo:#eef1f6; --linha:#d7dde7;
+    --cinza:#63708a; --marca:#134e4a; --marca-clara:#e7f2f0; --erro:#b42318;
+    --sombra:0 1px 2px rgba(15,23,42,.06),0 12px 32px rgba(15,23,42,.10);
+  }
+  *{box-sizing:border-box}
+  body{overflow-x:hidden}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--fundo); color:var(--tinta);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- barra superior ---------- */
+  .barra-superior{
+    position:sticky; top:0; z-index:40; background:rgba(255,255,255,.92);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--linha);
+  }
+  .barra-miolo{
+    max-width:1240px; margin:0 auto; padding:12px 20px;
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .marca{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em}
+  .marca .selo{
+    width:32px;height:32px;border-radius:9px;background:var(--marca);color:#fff;
+    display:grid;place-items:center;font-size:13px;font-weight:800;letter-spacing:.02em
+  }
+  .marca small{display:block;font-weight:500;font-size:12px;color:var(--cinza);letter-spacing:0}
+  .espaco{flex:1 1 auto}
+  .btn{
+    appearance:none; border:1px solid var(--linha); background:#fff; color:var(--tinta);
+    padding:9px 14px; border-radius:10px; font:inherit; font-weight:600; font-size:14px;
+    cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:.15s ease;
+  }
+  .btn:hover{border-color:#b9c3d4;transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:3px solid #9dc6c1;outline-offset:2px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+  .btn-forte{background:var(--marca);border-color:var(--marca);color:#fff}
+  .btn-forte:hover{background:#0d3f3c;border-color:#0d3f3c}
+  .btn-leve{background:var(--marca-clara);border-color:#cfe4e0;color:var(--marca)}
+  .btn-mini{padding:5px 9px;font-size:13px;border-radius:8px}
+  .btn-icone{padding:6px;width:32px;height:32px;justify-content:center}
+  .btn-perigo{color:var(--erro);border-color:#f0cfcb;background:#fef4f3}
+  .btn-perigo:hover{border-color:#e3aaa4}
+
+  /* ---------- layout ---------- */
+  .quadro{
+    max-width:1240px; margin:0 auto; padding:24px 20px 64px;
+    display:grid; grid-template-columns:minmax(0,1fr) 460px; gap:24px; align-items:start;
+  }
+  @media (max-width:1080px){ .quadro{grid-template-columns:1fr} }
+
+  .painel{
+    background:#fff; border:1px solid var(--linha); border-radius:14px;
+    box-shadow:var(--sombra); overflow:hidden;
+  }
+  .painel-topo{
+    padding:14px 18px; border-bottom:1px solid var(--linha); background:#fbfcfe;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap
+  }
+  .painel-topo h2{margin:0;font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--cinza)}
+  .painel-corpo{padding:18px}
+
+  /* ---------- formulário ---------- */
+  fieldset{border:0;margin:0 0 22px;padding:0}
+  fieldset:last-of-type{margin-bottom:0}
+  legend{
+    font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--marca);padding:0 0 10px;display:flex;align-items:center;gap:8px
+  }
+  legend .num{
+    width:20px;height:20px;border-radius:6px;background:var(--marca-clara);color:var(--marca);
+    display:grid;place-items:center;font-size:11px
+  }
+  .grade{display:grid;gap:12px}
+  .grade-2{grid-template-columns:1fr 1fr}
+  .grade-3{grid-template-columns:2fr 1fr 1fr}
+  .grade-4{grid-template-columns:1.1fr 1.1fr .8fr 1.2fr}
+  @media (max-width:620px){
+    .grade-2,.grade-3,.grade-4{grid-template-columns:1fr}
+  }
+  .campo{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .campo > span{
+    font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--cinza)
+  }
+  .campo > span i{font-style:normal;color:var(--erro);margin-left:2px}
+  .campo input,.campo select{
+    font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--linha);
+    border-radius:9px;background:#fff;color:var(--tinta);width:100%;transition:.15s
+  }
+  .campo input:focus,.campo select:focus{
+    outline:none;border-color:var(--marca);box-shadow:0 0 0 3px rgba(19,78,74,.13)
+  }
+  .campo input[aria-invalid="true"]{border-color:var(--erro);box-shadow:0 0 0 3px rgba(180,35,24,.10)}
+  .campo small{font-size:12px;color:var(--cinza)}
+  .campo small.aviso{color:var(--erro);font-weight:600}
+
+  /* ---------- dependentes ---------- */
+  .dep-cabecalho{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 12px;border-radius:10px;background:var(--marca-clara);
+    border:1px dashed #bcd7d2;margin-bottom:10px
+  }
+  .dep-cabecalho b{font-size:13px;color:var(--marca)}
+  .dep-cabecalho span{font-size:12px;color:var(--marca);opacity:.85}
+  .dep-lista{display:flex;flex-direction:column;gap:8px}
+  .dep-linha{
+    display:grid;grid-template-columns:26px minmax(0,1.6fr) minmax(0,1.15fr) minmax(0,1.1fr) 34px;
+    gap:8px;align-items:center;padding:8px;border:1px solid var(--linha);
+    border-radius:10px;background:#fcfdff
+  }
+  .dep-linha.entrando{animation:entra .22s ease-out}
+  @keyframes entra{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .dep-num{
+    font-size:12px;font-weight:800;color:var(--cinza);text-align:center;
+    font-variant-numeric:tabular-nums
+  }
+  .dep-linha input{
+    font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--linha);
+    border-radius:8px;width:100%;min-width:0;background:#fff
+  }
+  .dep-linha input:focus{outline:none;border-color:var(--marca);box-shadow:0 0 0 3px rgba(19,78,74,.12)}
+  @media (max-width:620px){
+    .dep-linha{grid-template-columns:24px 1fr 34px;grid-template-areas:"n nome rm" ". parente ." ". valor ."}
+    .dep-linha .dep-num{grid-area:n}
+    .dep-linha .dep-nome{grid-area:nome}
+    .dep-linha .dep-parente{grid-area:parente}
+    .dep-linha .dep-valor{grid-area:valor}
+    .dep-linha .dep-rm{grid-area:rm}
+  }
+  .dep-vazio{
+    text-align:center;padding:18px 12px;border:1px dashed var(--linha);border-radius:10px;
+    color:var(--cinza);font-size:13px;background:#fbfcfe
+  }
+  .dep-resumo{
+    display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--cinza)
+  }
+  .dep-resumo b{color:var(--tinta)}
+
+  /* ---------- escolhas ---------- */
+  .escolhas{display:flex;gap:8px;flex-wrap:wrap}
+  .escolha{position:relative}
+  .escolha input{position:absolute;opacity:0;width:1px;height:1px}
+  .escolha span{
+    display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--linha);
+    border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;background:#fff;transition:.15s
+  }
+  .escolha input:checked + span{background:var(--marca-clara);border-color:var(--marca);color:var(--marca)}
+  .escolha input:focus-visible + span{outline:3px solid #9dc6c1;outline-offset:2px}
+
+  /* ---------- prévia ---------- */
+  .previa-lateral{position:sticky;top:76px;container-type:inline-size}
+  @media (max-width:1080px){ .previa-lateral{position:static} }
+  .previa-area{
+    background:#dfe4ec; border-radius:0 0 14px 14px; padding:16px;
+    max-height:calc(100vh - 200px); overflow:auto; overflow-x:hidden; overscroll-behavior:contain;
+    display:flex;justify-content:center;align-items:flex-start
+  }
+  /* o papel tem sempre 186mm; o script só escala (transform) para caber na coluna */
+  #caixa-doc{width:186mm;flex:0 0 auto;transform-origin:top center;margin:0 auto}
+  @media (max-width:1080px){ .previa-area{max-height:70vh} }
+
+  /* ---------- documento (também serve para imprimir) ---------- */
+  /* fora do fluxo e fora da tela, mas em tamanho real e com a mesma tipografia do papel */
+  .sonda-papel{
+    width:180mm!important;height:auto!important;min-height:0!important;max-height:none!important;
+    padding:0!important;margin:0!important;overflow:visible!important;position:static!important;
+    transform:none!important;box-shadow:none!important;border-radius:0!important;display:block!important;
+    font-family:"Times New Roman",Times,Georgia,serif!important;
+    font-size:9.4pt!important;line-height:1.24!important;text-align:justify!important
+  }
+
+  .sonda-moldura{
+    position:static!important;inset:auto!important;overflow:visible!important;height:auto!important;
+    width:auto!important;block-size:auto!important
+  }
+
+  .aviso-cheio{
+    position:absolute;left:3mm;right:3mm;bottom:3mm;z-index:3;display:none;
+    background:#fff4e5;border:1px solid #f3c98b;border-radius:8px;
+    font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11.5px;line-height:1.3;
+    color:#7a4a00;padding:6px 9px;text-decoration:none
+  }
+  .aviso-cheio.ativo{display:block}
+
+  /* o documento só carrega a tipografia; o papel é desenhado por .folha */
+  .contrato-folhas{
+    background:transparent; color:#111; width:186mm; min-width:186mm; margin:0; padding:0;
+    font-family:"Times New Roman",Times,Georgia,serif;
+    font-size:9.4pt; line-height:1.24; text-align:justify;
+    text-size-adjust:none;-webkit-text-size-adjust:none
+  }
+  .contrato-folhas h1{
+    font-size:12.6pt;line-height:1.4;text-align:center;margin:0 0 1px;
+    letter-spacing:.06em;text-transform:uppercase
+  }
+  .contrato-folhas .doc-sub{
+    text-align:center;font-size:10.5pt;font-weight:700;margin:0 0 4px;letter-spacing:.03em
+  }
+  .contrato-folhas .doc-titulo{
+    text-align:center;font-size:10pt;margin:0 0 14px;font-style:italic
+  }
+  .contrato-folhas h2{
+    font-size:9.6pt;line-height:1.45;text-transform:uppercase;letter-spacing:.10em;margin:9px 0 4px;
+    border-bottom:1px solid #222;padding-bottom:3px;text-align:left
+  }
+  .contrato-folhas p{margin:0 0 5px}
+  .contrato-folhas .clausula{margin:0 0 4px;text-align:justify}
+  .contrato-folhas .clausula b{font-weight:700}
+
+  /* quadro do contratante */
+  .quadro-contratante{
+    width:100%;border-collapse:collapse;font-size:9.6pt;margin-bottom:4px
+  }
+  .quadro-contratante td{
+    border:1px solid #333;padding:2.6px 6px;vertical-align:top;line-height:1.3
+  }
+  .quadro-contratante td.rotulo{
+    width:1%;white-space:nowrap;font-size:8.2pt;text-transform:uppercase;letter-spacing:.04em;
+    background:#f2f2f2;font-weight:700
+  }
+  .quadro-contratante td.valor{min-width:90px;font-weight:600;white-space:pre-wrap;word-break:break-word}
+  .quadro-contratante td.vazio{color:#8a8a8a;font-weight:400}
+
+  /* a 1ª folha NÃO corta: o que passar dela é empurrado para a 2ª */
+  #folha-1 > .moldura{overflow:visible;overflow:visible!important}
+
+  /* tabela de dependentes */
+  .tabela-deps{width:100%;border-collapse:collapse;font-size:9.6pt;margin-bottom:3px}
+  .tabela-deps th,.tabela-deps td{border:1px solid #333;padding:2.6px 6px;line-height:1.28}
+  .tabela-deps th{
+    background:#f2f2f2;font-size:8.2pt;text-transform:uppercase;letter-spacing:.04em;text-align:left
+  }
+  .tabela-deps td{height:19px}
+  .tabela-deps td.dir{text-align:right;white-space:nowrap}
+  .tabela-deps td.cen{text-align:center}
+  .tabela-deps tbody tr:nth-child(even) td{background:#fcfcfc}
+
+  .caixa-pagamento{
+    display:flex;gap:18px;flex-wrap:wrap;align-items:center;border:1px solid #333;
+    padding:4px 9px;font-size:9.8pt;margin:4px 0 2px
+  }
+  .caixa-pagamento .marca-caixa{font-size:13pt;line-height:1}
+  .assinaturas{
+    display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:26px;font-size:10pt
+  }
+  .assinaturas .linha-ass{border-top:1px solid #222;padding-top:4px;text-align:center}
+  .assinaturas .linha-ass b{display:block;font-size:9.4pt;letter-spacing:.04em;text-transform:uppercase}
+  .assinaturas .linha-ass span{display:block;font-size:9pt;color:#333;text-align:center;margin-top:2px}
+  .rodape-doc{
+    margin-top:16px;padding-top:6px;border-top:1px solid #999;font-size:8.4pt;color:#444;
+    display:flex;justify-content:space-between;text-align:left
+  }
+  .assinatura-titular{margin-top:10px;font-size:10pt}
+  .assinatura-titular div{margin-top:12px}
+  .assinatura-titular .traco{border-top:1px solid #222;width:300px;padding-top:3px}
+
+  /* ---------- dicas e estado ---------- */
+  .faixa{
+    display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:10px;
+    font-size:13px;line-height:1.45;margin-bottom:16px
+  }
+  .faixa-info{background:#eef4ff;border:1px solid #cfe0ff;color:#1d3a6b}
+  .faixa-ok{background:#eafaf0;border:1px solid #bfe8cf;color:#155b32}
+  .faixa-alerta{background:#fff8e6;border:1px solid #ffe1a1;color:#6b4a00}
+  .contador{
+    font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;padding:2px 8px;
+    border-radius:99px;background:#fff;border:1px solid var(--linha);color:var(--cinza)
+  }
+  .contador.ok{background:#eafaf0;border-color:#bfe8cf;color:#155b32}
+  .linha-botoes{display:flex;gap:8px;flex-wrap:wrap;padding:14px 18px;border-top:1px solid var(--linha);background:#fbfcfe}
+
+  .titulo-impressao{display:none}
+
+  /* folhas A4 na tela, na mesma medida do papel (180mm de texto, 271mm de altura) */
+  .folha{
+    background:#fff;width:186mm;min-width:186mm;max-width:186mm;margin:0;padding:2mm 3mm;
+    position:relative;display:block;flex:0 0 auto;
+    box-shadow:0 6px 22px rgba(15,23,42,.16);border-radius:2px;
+    height:275mm;min-height:275mm;max-height:275mm;
+    overflow:hidden;overflow:clip
+  }
+  #doc{width:186mm;min-width:186mm;max-width:none;padding:0;margin:0}
+  /* a marca de folha sai do fluxo (absolute) e o texto dela fica escondido */
+  .marca-folha{
+    position:absolute;top:5mm;right:3mm;z-index:2;margin:0;
+    font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:9px;letter-spacing:.08em;
+    text-transform:uppercase;color:#b6c0d0
+  }
+  .folha > .moldura{position:absolute;inset:2mm 3mm;overflow:hidden;overflow:clip}
+  .folha + .folha{margin-top:18px}
+  .folha .marca-folha{
+    position:absolute;top:5mm;right:3mm;z-index:2;margin:0;
+    font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:9px;letter-spacing:.08em;
+    text-transform:uppercase;color:#b6c0d0
+  }
+  .fim-folha{display:block;height:0;line-height:0;font-size:0}
+  /* o rodapé é o último bloco da moldura, sem as margens de antes */
+  .folha .rodape-doc{margin-bottom:0}
+  .folha .rodape-doc + .fim-folha{margin:0}
+  .folha[hidden]{display:none}
+
+  .marca-folha{
+    display:block;text-align:right;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#93a0b5
+  }
+
+  .oculto-visual{
+    position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);
+    white-space:nowrap
+  }
+  kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:1px 5px;
+    border:1px solid #cfd6e2;border-bottom-width:2px;border-radius:4px;background:#fff
+  }
+
+  @keyframes pisca{0%{box-shadow:0 0 0 0 rgba(19,78,74,.35)}100%{box-shadow:0 0 0 12px rgba(19,78,74,0)}}
+  .campo.piscando input,.campo.piscando select{animation:pisca .7s ease-out 2}
+
+  /* ---------- aviso modal ---------- */
+  .fundo-aviso{
+    position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.42);
+    display:grid; place-items:center; padding:20px; backdrop-filter:blur(2px)
+  }
+  .caixa-aviso{
+    background:#fff; border-radius:14px; box-shadow:0 24px 60px rgba(15,23,42,.3);
+    width:min(460px,100%); padding:20px 22px
+  }
+  .caixa-aviso h3{margin:0 0 10px;font-size:17px}
+  .lista-aviso{margin:0 0 16px;padding-left:18px;font-size:14px;line-height:1.5;color:#26324a}
+  .lista-aviso li{margin-bottom:6px}
+  .lista-aviso li.clicavel{
+    color:var(--marca);text-decoration:underline;text-underline-offset:2px;cursor:pointer;
+    border-radius:4px
+  }
+  .lista-aviso li.clicavel:focus-visible{outline:3px solid #9dc6c1;outline-offset:2px}
+  .lista-aviso li.leve{color:var(--cinza);list-style:none;margin-left:-18px;font-size:13px}
+  .acoes-aviso{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+</style>
+</head><body>
+
+<header class="barra-superior">
+  <div class="barra-miolo">
+    <div class="marca">
+      <div class="selo" aria-hidden="true">UV</div>
+      <div>
+        Contrato do plano
+        <small>Univida Convênios · PRÓ-VIDA CONVÊNIOS LTDA.</small>
+      </div>
+    </div>
+    <div class="espaco"></div>
+    <button class="btn" type="button" id="btn-limpar" title="Apagar todos os campos e começar outro contrato">
+      ↺ Limpar
+    </button>
+    <button class="btn btn-forte" type="button" id="btn-imprimir">
+      🖨 Imprimir / Salvar PDF
+    </button>
+  </div>
+</header>
+
+<main class="quadro">
+
+  <!-- ============== FORMULÁRIO ============== -->
+  <section class="painel" aria-label="Dados do contrato">
+    <div class="painel-topo">
+      <h2>Preencha os dados</h2>
+      <span class="contador" id="contador-campos">0 de 0</span>
+      <div class="espaco"></div>
+      <span style="font-size:12px;color:var(--cinza)">Tudo aparece na prévia ao lado, no mesmo instante</span>
+    </div>
+    <div class="painel-corpo">
+
+      <div class="faixa faixa-info">
+        <span aria-hidden="true">🔒</span>
+        <div>Nada é enviado para servidor nenhum. Os dados ficam só neste navegador, para você não perder o que digitou se recarregar a página. Use <kbd>Ctrl</kbd>+<kbd>P</kbd> para salvar como PDF.</div>
+      </div>
+
+      <!-- CONTRATANTE -->
+      <fieldset>
+        <legend><span class="num" aria-hidden="true">1</span> Contratante</legend>
+        <div class="grade grade-2" style="margin-bottom:12px">
+          <label class="campo"><span>Nome completo</span>
+            <input id="nome" name="nome" type="text" autocomplete="name" placeholder="Como está no RG">
+          </label>
+          <label class="campo"><span>CPF</span>
+            <input id="cpf" name="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14">
+          </label>
+        </div>
+        <div class="grade grade-3" style="margin-bottom:12px">
+          <label class="campo"><span>RG</span>
+            <input id="rg" name="rg" type="text" placeholder="Nº e órgão emissor">
+          </label>
+          <label class="campo"><span>Data de nascimento</span>
+            <input id="nascimento" name="nascimento" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10">
+          </label>
+          <label class="campo"><span>Estado civil</span>
+            <input id="estadoCivil" name="estadoCivil" type="text" list="lista-estado-civil" placeholder="Selecione ou escreva">
+            <datalist id="lista-estado-civil">
+              <option value="Solteiro(a)"></option>
+              <option value="Casado(a)"></option>
+              <option value="Divorciado(a)"></option>
+              <option value="Viúvo(a)"></option>
+              <option value="União estável"></option>
+            </datalist>
+          </label>
+        </div>
+        <div class="grade grade-4" style="margin-bottom:12px">
+          <label class="campo"><span>Endereço (rua)</span>
+            <input id="rua" name="rua" type="text" autocomplete="address-line1" placeholder="Rua, avenida...">
+          </label>
+          <label class="campo"><span>Nº</span>
+            <input id="numero" name="numero" type="text" autocomplete="address-line2" placeholder="Número">
+          </label>
+          <label class="campo"><span>Bairro / localidade</span>
+            <input id="bairro" name="bairro" type="text" placeholder="Bairro">
+          </label>
+          <label class="campo"><span>Próximo / referência</span>
+            <input id="referencia" name="referencia" type="text" placeholder="Ponto de referência">
+          </label>
+        </div>
+        <div class="grade grade-3" style="margin-bottom:12px">
+          <label class="campo"><span>Cidade</span>
+            <input id="cidade" name="cidade" type="text" autocomplete="address-level2" placeholder="Presidente Getúlio">
+          </label>
+          <label class="campo"><span>UF</span>
+            <input id="uf" name="uf" type="text" maxlength="2" placeholder="SC" style="text-transform:uppercase">
+          </label>
+          <label class="campo"><span>Fone / WhatsApp</span>
+            <input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(47) 9.....">
+          </label>
+        </div>
+        <div class="grade grade-2">
+          <label class="campo"><span>Profissão</span>
+            <input id="profissao" name="profissao" type="text" placeholder="Ex.: Auxiliar administrativo">
+          </label>
+          <label class="campo"><span>Local de trabalho</span>
+            <input id="trabalho" name="trabalho" type="text" placeholder="Empresa ou onde trabalha">
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- DEPENDENTES -->
+      <fieldset>
+        <legend><span class="num" aria-hidden="true">2</span> Relação dos dependentes</legend>
+
+        <div class="dep-cabecalho">
+          <div>
+            <b>Quem entra no plano além do titular</b>
+            <span id="dep-ajuda">Adicione quantas pessoas quiser. Deixe vazio se for só o titular.</span>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-mini" type="button" id="btn-dep-menos" title="Remover uma linha" aria-label="Remover uma linha de dependente">−</button>
+            <button class="btn btn-mini btn-leve" type="button" id="btn-dep-mais" title="Adicionar uma linha" aria-label="Adicionar uma linha de dependente">+ linha</button>
+          </div>
+        </div>
+
+        <div class="dep-lista" id="dep-lista"></div>
+        <div class="dep-vazio" id="dep-vazio">Nenhum dependente adicionado.</div>
+
+        <div class="dep-resumo">
+          <div>Selecione: <b id="dep-quantos">0</b> pessoa(s)</div>
+          <div>Total linha: <b id="dep-total-linhas">R$ 0,00</b></div>
+          <div>Por grau de parentesco: <b id="dep-parentescos">—</b></div>
+        </div>
+      </fieldset>
+
+      <!-- PAGAMENTO -->
+      <fieldset>
+        <legend><span class="num" aria-hidden="true">3</span> Pagamento</legend>
+        <div class="grade grade-2" style="margin-bottom:14px">
+          <label class="campo"><span>Valor mensal (R$)</span>
+            <input id="valor" name="valor" type="text" inputmode="decimal" placeholder="0,00">
+            <small>Vale para o grupo todo. Os dependentes não geram cobrança individual.</small>
+          </label>
+          <div class="campo">
+            <span>Forma de pagamento</span>
+            <div class="escolhas" role="radiogroup" aria-label="Forma de pagamento">
+              <label class="escolha"><input type="radio" name="pagamento" value="boleto" checked><span>☒ Boleto bancário</span></label>
+            </div>
+            <small>O contrato fixa boleto bancário como forma de pagamento.</small>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ASSINATURA -->
+      <fieldset>
+        <legend><span class="num" aria-hidden="true">4</span> Assinatura</legend>
+        <div class="grade grade-3">
+          <label class="campo"><span>Cidade da assinatura</span>
+            <input id="cidadeAssinatura" name="cidadeAssinatura" type="text" placeholder="Presidente Getúlio">
+          </label>
+          <label class="campo"><span>Dia</span>
+            <input id="dia" name="dia" type="text" inputmode="numeric" maxlength="2" placeholder="dd">
+          </label>
+          <label class="campo"><span>Mês</span>
+            <input id="mes" name="mes" type="text" placeholder="mês por extenso">
+          </label>
+        </div>
+        <div class="grade grade-2" style="margin-top:12px">
+          <label class="campo"><span>Ano</span>
+            <input id="ano" name="ano" type="text" inputmode="numeric" maxlength="4" placeholder="2026">
+          </label>
+        </div>
+      </fieldset>
+
+    </div>
+    <div class="linha-botoes">
+      <button class="btn btn-forte" type="button" data-acao="imprimir">🖨 Imprimir / Salvar PDF</button>
+      <button class="btn" type="button" id="btn-limpar-2">↺ Começar outro contrato</button>
+    </div>
+  </section>
+
+  <!-- ============== PRÉVIA ============== -->
+  <aside class="painel previa-lateral" aria-label="Prévia do contrato">
+    <h1 class="titulo-impressao">Contrato — Plano de Convênios</h1>
+    <div class="painel-topo no-print">
+      <h2>Prévia</h2>
+      <div class="espaco"></div>
+      <span style="font-size:12px;color:var(--cinza)" id="paginas-info">2 páginas A4</span>
+    </div>
+    <div class="previa-area">
+      <div id="caixa-doc">
+      <div class="contrato-folhas" id="doc">
+        <section class="folha" id="folha-1">
+          <span class="marca-folha" aria-hidden="true">Folha 1</span>
+          <div class="moldura">
+
+        <!-- ====== PÁGINA 1 ====== -->
+        <h1>Contrato</h1>
+        <p class="doc-sub">Plano de Convênios</p>
+        <p class="doc-titulo">Contrato de inclusão em plano de convênios, auxílios e assistências</p>
+
+        <h2>Contratante</h2>
+        <table class="quadro-contratante">
+          <tbody>
+            <tr>
+              <td class="rotulo">Nome</td>
+              <td class="valor" colspan="3" data-campo="nome">—</td>
+            </tr>
+            <tr>
+              <td class="rotulo">CPF</td>
+              <td class="valor" data-campo="cpf">—</td>
+              <td class="rotulo">RG</td>
+              <td class="valor" data-campo="rg">—</td>
+            </tr>
+            <tr>
+              <td class="rotulo">Data de nascimento</td>
+              <td class="valor" data-campo="nascimento">—</td>
+              <td class="rotulo">Estado civil</td>
+              <td class="valor" data-campo="estadoCivil">—</td>
+            </tr>
+            <tr>
+              <td class="rotulo">Endereço</td>
+              <td class="valor" colspan="3" data-campo="rua">—</td>
+            </tr>
+            <tr>
+              <td class="rotulo">Nº</td>
+              <td class="valor" data-campo="numero">—</td>
+              <td class="rotulo">Bairro / localidade</td>
+              <td class="valor" data-campo="bairro">—</td>
+            </tr>
+            <tr>
+              <td class="rotulo">Próximo / referência</td>
+              <td class="valor" data-campo="referencia">—</td>
+              <td class="rotulo">Cidade / UF</td>
+              <td class="valor" data-campo="cidade-uf">—</td>
+            </tr>
+            <tr>
+              <td class="rotulo">Fone / WhatsApp</td>
+              <td class="valor" data-campo="telefone">—</td>
+              <td class="rotulo">Profissão</td>
+              <td class="valor" data-campo="profissao">—</td>
+            </tr>
+            <tr>
+              <td class="rotulo">Local de trabalho</td>
+              <td class="valor" colspan="3" data-campo="trabalho">—</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 id="titulo-deps">Relação dos dependentes</h2>
+        <span id="ancora-folha-2" aria-hidden="true"></span>
+        <table class="tabela-deps">
+          <thead>
+            <tr>
+              <th style="width:5%">#</th>
+              <th style="width:39%">Nome</th>
+              <th style="width:24%">Grau de parentesco</th>
+              <th style="width:16%">Forma de pagamento</th>
+              <th style="width:16%">Valor mensal (R$)</th>
+            </tr>
+          </thead>
+          <tbody id="doc-deps">
+</tbody>
+        </table>
+
+        <div class="caixa-pagamento">
+          <div><span class="marca-caixa" aria-hidden="true">☒</span> <b>Boleto bancário</b>
+</div>
+          <div><b>Valor mensal (R$):</b> <span data-campo="valor">R$ 0,00</span>
+</div>
+        </div>
+
+        <p style="margin-top:10px">
+          Pelo presente instrumento particular, de um lado, <b>PRÓ-VIDA CONVÊNIOS LTDA.</b>, inscrita no CNPJ nº
+          10.725.168/0001-18, estabelecida na Rua Curt Hering, 3686, Rio Ferro, Presidente Getúlio/SC, CEP 89150-000,
+          telefone (47) 3352-0022, doravante denominada CONTRATADA ou UNIVIDA CONVÊNIOS; e, de outro lado, o(a)
+          CONTRATANTE qualificado(a) no quadro acima, têm entre si justo e contratado o que segue:
+        </p>
+
+        <p class="clausula"><b>CLÁUSULA PRIMEIRA - DO OBJETO E DO GRUPO COBERTO:</b> A UNIVIDA CONVÊNIOS assume a responsabilidade técnica e administrativa de estabelecer e manter credenciamentos e convênios com empresas, entidades, instituições, profissionais, prestadores de serviços ou fornecedores de produtos, a fim de oferecer ao CONTRATANTE valores e/ou percentuais diferenciados (descontos), de acordo com o ramo de atividade da empresa, entidade, instituição ou profissional CREDENCIADO, com a utilização e o pagamento efetuados diretamente pelo próprio CONTRATANTE ou por seus dependentes, denominados em conjunto “GRUPO COBERTO”, conforme descrito neste contrato.</p>
+
+        <p class="clausula">1.1. Considera-se “GRUPO COBERTO” a totalidade das pessoas que mantenham, por meio do titular CONTRATANTE, vínculo com este contrato, cuja mensalidade será paga exclusivamente por boleto bancário emitido pela CONTRATADA. O presente contrato abrange o titular, seu cônjuge, filhos(as) ou enteados(as), genros, noras, pais, mães, sogros(as) e netos(as). Para direito à cobertura, tais dependentes deverão residir no mesmo endereço do titular e constar neste contrato. Qualquer alteração na lista de beneficiários ou no endereço deverá ser comunicada à CONTRATADA pelo telefone (47) 3352-0022 ou por escrito na sede da CONTRATADA.</p>
+
+        <p class="clausula"><b>CLÁUSULA SEGUNDA - DO ATENDIMENTO:</b> O atendimento ao CONTRATANTE e a seus dependentes do “GRUPO COBERTO” ocorrerá quando se dirigirem diretamente ao estabelecimento ou profissional CREDENCIADO para utilizar os serviços ou adquirir produtos, ou à sede da empresa CONTRATADA. 2.1. O CONTRATANTE ou seus dependentes, para utilizar as vantagens deste contrato, deverão identificar-se nos estabelecimentos ou profissionais credenciados conveniados por meio da Carteira de Identificação denominada “CARTÃO DO ASSOCIADO”, fornecida pela UNIVIDA CONVÊNIOS, acompanhada de documento de identificação pessoal.</p>
+
+        <p class="clausula"><b>CLÁUSULA TERCEIRA - DA RESPONSABILIDADE DE PAGAMENTO:</b> A responsabilidade pelo pagamento dos serviços contratados ou utilizados é inteiramente do CONTRATANTE e de seus dependentes, devendo ser efetuado diretamente à empresa, entidade, instituição ou profissional CREDENCIADO, ficando a CONTRATADA isenta de quaisquer responsabilidades. 3.2. A concessão de crédito e as formas de pagamento que eventualmente forem ajustadas com o(a) CONTRATANTE e/ou seus dependentes, pelas empresas, entidades, instituições ou profissionais CREDENCIADOS, serão de inteira responsabilidade destes. 3.3. Em nenhuma hipótese será efetuado qualquer tipo de pagamento ou reembolso em razão de compra de produtos ou contratação de serviços diretamente pelo CONTRATANTE, dependentes ou familiares, sem prévia e expressa autorização por escrito da UNIVIDA CONVÊNIOS.</p>
+
+        <div class="rodape-doc">
+          <span>PRÓ-VIDA CONVÊNIOS LTDA. | UNIVIDA CONVÊNIOS</span>
+          <span data-pagina="1">Página 1 de 2</span>
+        </div>
+        <span class="fim-folha" id="fim-folha-1" aria-hidden="true"></span>
+          </div>
+
+        <!-- ====== PÁGINA 2 ====== -->
+        </section>
+
+        <section class="folha" id="folha-2">
+          <span class="marca-folha" aria-hidden="true">Folha 2</span>
+          <a class="aviso-cheio no-print" id="aviso-cheio" href="#dep-lista">⚠ Não cabe mais nesta folha. Remova uma linha ou diminua o texto.</a>
+          <div id="pe2-topo"></div>
+          <div class="moldura" id="m2">
+        <h1 style="margin-top:0">Contrato</h1>
+        <p class="doc-sub">Continuação</p>
+
+        <p class="clausula"><b>CLÁUSULA QUARTA - DA ASSISTÊNCIA FUNERAL:</b> O acionamento, quando do óbito, deverá ser obrigatoriamente realizado junto à UNIVIDA CONVÊNIOS e à funerária CREDENCIADA para que o desconto/benefício seja concedido. Em nenhuma hipótese será efetuado qualquer tipo de pagamento ou reembolso pela compra de produtos ou contratação de serviços sem prévia e expressa autorização da CONTRATADA por escrito.</p>
+
+        <p class="clausula"><b>CLÁUSULA QUINTA - DA SUSPENSÃO, DA CADUCIDADE E DA CESSAÇÃO CONTRATUAL:</b> A suspensão da cobertura ocorrerá com o não pagamento de duas faturas, em qualquer mês a partir da data de adesão. A reabilitação ocorrerá no mês subsequente ao pagamento das parcelas atrasadas, devendo o CONTRATANTE ou seus dependentes apresentar as faturas quitadas. 5.1. A caducidade da cobertura ocorrerá automaticamente, ficando a CONTRATADA isenta de qualquer responsabilidade a que não tenha dado causa. 5.2. A cessação da cobertura ocorrerá no momento de: a) perda do vínculo com o CONTRATANTE; ou b) cancelamento contratual.</p>
+
+        <p class="clausula"><b>CLÁUSULA SEXTA - DA VIGÊNCIA CONTRATUAL E DO CANCELAMENTO:</b> O contrato é firmado por prazo indeterminado. Para fins de fidelização, as partes ajustam o período mínimo de permanência de 2 (dois) anos, equivalentes a 24 (vinte e quatro) meses, considerando que a forma de pagamento será exclusivamente por boleto bancário. 6.1. O cancelamento contratual, observado o disposto no artigo 49 da Lei nº 8.078/90 (Código de Defesa do Consumidor), deverá ser solicitado obrigatoriamente por escrito à Central de Atendimento da UNIVIDA CONVÊNIOS, com aviso prévio de 30 (trinta) dias, e somente será efetivado após a quitação integral das mensalidades vencidas e do período devido, bem como a devolução das Carteiras de Identificação. Será cobrado o valor de R$ 10,00 (dez reais) por documento de identificação entregue ao CONTRATANTE e a seus dependentes. O pedido deverá ser protocolado presencialmente na Rua Curt Hering, 3686, Rio Ferro, Presidente Getúlio/SC, na sede da CONTRATADA. Parágrafo único: O cancelamento antes do período acordado nesta cláusula, contado a partir da data de adesão, implicará multa rescisória no valor correspondente ao que faltar das mensalidades.</p>
+
+        <p class="clausula"><b>CLÁUSULA SÉTIMA - DA ADESÃO:</b> Para aderir ao presente contrato, o(a) CONTRATANTE deverá pagar a quantia estipulada no campo “VALOR MENSAL (R$)”, a título de adesão, e, a partir desta data, passará a pagar mensalmente o valor indicado no referido campo, por meio de boleto bancário emitido pela CONTRATADA. A inclusão dos dependentes indicados na relação deste contrato não gera cobrança individual adicional por pessoa; o valor mensal devido será aquele indicado no campo de pagamento.</p>
+
+        <p class="clausula"><b>CLÁUSULA OITAVA - DA CORREÇÃO MONETÁRIA DAS MENSALIDADES:</b> O valor da parcela mensal será corrigido anualmente pela variação do INPC (Índice Nacional de Preços ao Consumidor) acumulada nos últimos 12 (doze) meses, ou por outro índice que venha a substituí-lo, caso o INPC seja extinto, declarando o CONTRATANTE estar ciente.</p>
+
+        <p class="clausula"><b>CLÁUSULA NONA - DO FORO:</b> As partes elegem o Foro da Comarca de Presidente Getúlio/SC para dirimir quaisquer demandas oriundas deste contrato.</p>
+
+        <p>E, por estarem justas e acordadas com as cláusulas e condições estabelecidas, firmam o presente contrato em 2 (duas) vias de igual teor.</p>
+
+        <h2>Autorização para envio de boletos por WhatsApp</h2>
+        <p>O(A) CONTRATANTE autoriza a PRÓ-VIDA CONVÊNIOS LTDA. - UNIVIDA CONVÊNIOS a emitir e encaminhar os boletos bancários referentes às mensalidades deste contrato ao número de WhatsApp informado no cadastro. O(A) CONTRATANTE compromete-se a manter o número de telefone atualizado e a acompanhar os boletos enviados. Caso não receba o boleto ou não consiga acessá-lo, deverá solicitar à CONTRATADA a segunda via antes do vencimento. O envio por WhatsApp constitui o meio de comunicação e encaminhamento dos boletos, permanecendo aplicáveis os valores e vencimentos acordados neste contrato.</p>
+
+        <p style="margin-top:12px" id="data-assinatura">Presidente Getúlio/SC, ______ de ______________________________ de 20____.</p>
+
+        <div class="assinaturas">
+          <div class="linha-ass">
+            <b>PRÓ-VIDA CONVÊNIOS LTDA.</b>
+            <span>Univida Convênios e Assessoria em Saúde</span>
+            <span>CONTRATADA</span>
+          </div>
+          <div class="linha-ass">
+            <b id="assinatura-nome">&nbsp;</b>
+            <span>CPF: <span id="assinatura-cpf">—</span>
+</span>
+            <span>CONTRATANTE</span>
+          </div>
+        </div>
+
+        <div class="rodape-doc">
+          <span>PRÓ-VIDA CONVÊNIOS LTDA. | UNIVIDA CONVÊNIOS</span>
+          <span data-pagina="2">Página 2 de 2</span>
+        </div>
+        <span class="fim-folha" id="fim-folha-2" aria-hidden="true"></span>
+          </div>
+        </section>
+
+        <section class="folha" id="folha-3" hidden>
+          <span class="marca-folha" aria-hidden="true">Folha 3</span>
+          <div id="folha-3-conteudo"></div>
+          <div class="rodape-doc">
+            <span>PRÓ-VIDA CONVÊNIOS LTDA. | UNIVIDA CONVÊNIOS</span>
+            <span data-pagina="3">Página 3 de 3</span>
+          </div>
+        </section>
+
+      </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<template id="molde-dep">
+  <div class="dep-linha" role="group">
+    <div class="dep-num"></div>
+    <input class="dep-nome" type="text" placeholder="Nome completo do dependente" aria-label="Nome do dependente">
+    <input class="dep-parente" type="text" list="lista-parentesco" placeholder="Grau de parentesco" aria-label="Grau de parentesco">
+    <input class="dep-valor" type="text" placeholder="Valor mensal (R$)" aria-label="Valor mensal do dependente">
+    <button class="btn btn-icone btn-perigo dep-rm" type="button" aria-label="Remover este dependente" title="Remover esta linha">✕</button>
+  </div>
+</template>
+
+<datalist id="lista-parentesco">
+  <option value="Cônjuge"></option>
+  <option value="Filho(a)"></option>
+  <option value="Enteado(a)"></option>
+  <option value="Genro"></option>
+  <option value="Nora"></option>
+  <option value="Pai"></option>
+  <option value="Mãe"></option>
+  <option value="Sogro(a)"></option>
+  <option value="Neto(a)"></option>
+  <option value="Outro"></option>
+</datalist>
+
+<script>
+(function () {
+  'use strict';
+
+  var CHAVE = 'univida:contrato:dados:v1';
+  var TETO_LINHAS = 40;
+  var lista = document.getElementById('dep-lista');
+  var vazio = document.getElementById('dep-vazio');
+  var molde = document.getElementById('molde-dep');
+  var docDeps = document.getElementById('doc-deps');
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- utilidades ---------- */
+
+  function soDigitos(v) { return (v || '').replace(/\D+/g, ''); }
+
+  function mascaraCPF(v) {
+    var d = soDigitos(v).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.slice(0, 3) + '.' + d.slice(3);
+    if (d.length <= 9) return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6);
+    return d.slice(0, 3) + '.' + d.slice(3, 6) + '.' + d.slice(6, 9) + '-' + d.slice(9);
+  }
+
+  function mascaraData(v) {
+    var d = soDigitos(v).slice(0, 8);
+    if (d.length <= 2) return d;
+    if (d.length <= 4) return d.slice(0, 2) + '/' + d.slice(2);
+    return d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+  }
+
+  function mascaraFone(v) {
+    var d = soDigitos(v).slice(0, 11);
+    if (!d) return '';
+    if (d.length <= 2) return '(' + d;
+    if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+  }
+
+  function mascaraMoeda(v) {
+    var d = soDigitos(v);
+    if (!d) return '';
+    while (d.length < 3) d = '0' + d;
+    var inteiro = d.slice(0, -2).replace(/^0+(?=\d)/, '');
+    return inteiro + ',' + d.slice(-2);
+  }
+
+  function moedaBR(texto) {
+    var t = (texto || '').trim();
+    if (!t) return '';
+    var n = Number(t.replace(/\./g, '').replace(',', '.'));
+    if (!isFinite(n)) return t;
+    return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function cpfValido(cpf) {
+    var d = soDigitos(cpf);
+    if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+    var s = 0, i;
+    for (i = 0; i < 9; i++) s += Number(d[i]) * (10 - i);
+    var r = (s * 10) % 11 % 10;
+    if (r !== Number(d[9])) return false;
+    s = 0;
+    for (i = 0; i < 10; i++) s += Number(d[i]) * (11 - i);
+    r = (s * 10) % 11 % 10;
+    return r === Number(d[10]);
+  }
+
+  function dataValida(v) {
+    var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v || '');
+    if (!m) return false;
+    var dia = +m[1], mes = +m[2], ano = +m[3];
+    if (mes < 1 || mes > 12 || dia < 1) return false;
+    var bis = (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0;
+    var dias = [31, bis ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return dia <= dias[mes - 1] && ano >= 1900 && ano <= 2100;
+  }
+
+  function focar(campoId, extras) {
+    var el = $(campoId);
+    if (!el) return;
+    if (el.closest('.previa-lateral')) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el.focus({ preventScroll: true });
+    var campo = el.closest('.campo');
+    if (campo) {
+      campo.classList.remove('piscando');
+      void campo.offsetWidth;
+      campo.classList.add('piscando');
+    }
+  }
+
+  /* ---------- valor por extenso (para a linha de assinatura) ---------- */
+
+  var UNIDADES = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove',
+    'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  var DEZENAS = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+  var CENTENAS = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos',
+    'setecentos', 'oitocentos', 'novecentos'];
+
+  function escreverNumero(n) {
+    if (n === 0) return 'zero';
+    if (n === 100) return 'cem';
+    if (n < 20) return UNIDADES[n];
+    if (n < 100) {
+      var d = Math.floor(n / 10), u = n % 10;
+      return DEZENAS[d] + (u ? ' e ' + UNIDADES[u] : '');
+    }
+    var c = Math.floor(n / 100), resto = n % 100;
+    return CENTENAS[c] + (resto ? ' e ' + escreverNumero(resto) : '');
+  }
+
+  function valorPorExtenso(texto) {
+    var d = soDigitos(texto);
+    if (!d) return '';
+    var n = Number(d);
+    if (!isFinite(n) || n <= 0) return '';
+    var reais = Math.floor(n / 100);
+    var centavos = n % 100;
+    var partes = [];
+    if (reais) {
+      var milhar = Math.floor(reais / 1000);
+      var restoMil = reais % 1000;
+      var textoReais = '';
+      if (milhar > 0) {
+        textoReais += milhar === 1 ? 'mil' : escreverNumero(milhar) + ' mil';
+        if (restoMil) textoReais += (restoMil < 100 ? ' e ' : ' ') + escreverNumero(restoMil);
+      } else {
+        textoReais = escreverNumero(reais);
+      }
+      partes.push(textoReais + (reais === 1 ? ' real' : ' reais'));
+    }
+    if (centavos) partes.push(escreverNumero(centavos) + (centavos === 1 ? ' centavo' : ' centavos'));
+    return partes.join(' e ');
+  }
+
+  function escrever(el, valor, padrao) {
+    if (!el) return;
+    var t = (valor || '').trim();
+    el.textContent = t || (padrao === undefined ? '—' : padrao);
+    el.classList.toggle('vazio', !t);
+  }
+
+  /* ---------- dependentes ---------- */
+
+  function linhas() {
+    return Array.prototype.slice.call(lista.querySelectorAll('.dep-linha'));
+  }
+
+  function dadosDeps() {
+    return linhas().map(function (l) {
+      return {
+        nome: l.querySelector('.dep-nome').value,
+        parente: l.querySelector('.dep-parente').value,
+        valor: l.querySelector('.dep-valor').value
+      };
+    });
+  }
+
+  function renumerar() {
+    linhas().forEach(function (l, i) {
+      l.querySelector('.dep-num').textContent = String(i + 1);
+      l.querySelector('.dep-nome').setAttribute('aria-label', 'Nome do dependente ' + (i + 1));
+      l.querySelector('.dep-rm').setAttribute('aria-label', 'Remover dependente ' + (i + 1));
+    });
+    var n = linhas().length;
+    $('btn-dep-menos').disabled = n === 0;
+    $('btn-dep-mais').disabled = n >= TETO_LINHAS;
+    vazio.hidden = n > 0;
+    lista.hidden = n === 0;
+    $('dep-quantos').textContent = String(n);
+  }
+
+  function adicionarDep(dados, animar) {
+    if (linhas().length >= TETO_LINHAS) return null;
+    var frag = molde.content.cloneNode(true);
+    var linha = frag.querySelector('.dep-linha');
+    if (dados) {
+      linha.querySelector('.dep-nome').value = dados.nome || '';
+      linha.querySelector('.dep-parente').value = dados.parente || '';
+      linha.querySelector('.dep-valor').value = dados.valor || '';
+    }
+    if (animar) linha.classList.add('entrando');
+    lista.appendChild(frag);
+    renumerar();
+    return linha;
+  }
+
+  function removerDep(linha) {
+    var todas = linhas();
+    var idx = todas.indexOf(linha);
+    linha.remove();
+    renumerar();
+    atualizar();
+    var alvo = linhas()[Math.min(idx, linhas().length - 1)] || $('btn-dep-mais');
+    if (alvo && alvo.focus && alvo.offsetParent !== null) alvo.focus();
+  }
+
+  /* ---------- atualização geral ---------- */
+
+  function atualizar() {
+    // contratante
+    var nome = $('nome').value;
+    var cpf = $('cpf').value;
+    escrever(document.querySelector('[data-campo="nome"]'), nome, '—');
+    escrever(document.querySelector('[data-campo="cpf"]'), cpf, '—');
+    escrever(document.querySelector('[data-campo="rg"]'), $('rg').value, '—');
+    escrever(document.querySelector('[data-campo="nascimento"]'), $('nascimento').value, '—');
+    escrever(document.querySelector('[data-campo="estadoCivil"]'), $('estadoCivil').value, '—');
+    escrever(document.querySelector('[data-campo="rua"]'), $('rua').value, '—');
+    escrever(document.querySelector('[data-campo="numero"]'), $('numero').value, '—');
+    escrever(document.querySelector('[data-campo="bairro"]'), $('bairro').value, '—');
+    escrever(document.querySelector('[data-campo="referencia"]'), $('referencia').value, '—');
+    escrever(document.querySelector('[data-campo="telefone"]'), $('telefone').value, '—');
+    escrever(document.querySelector('[data-campo="profissao"]'), $('profissao').value, '—');
+    escrever(document.querySelector('[data-campo="trabalho"]'), $('trabalho').value, '—');
+
+    var cidade = ($('cidade').value || '').trim();
+    var uf = ($('uf').value || '').trim().toUpperCase();
+    var cidadeUf = cidade && uf ? cidade + '/' + uf : (cidade || uf);
+    escrever(document.querySelector('[data-campo="cidade-uf"]'), cidadeUf, '—');
+
+    var valor = $('valor').value;
+    escrever(document.querySelector('[data-campo="valor"]'), moedaBR(valor) || 'R$ 0,00');
+
+    // dependentes na prévia
+    // a tabela é redesenhada a cada mudança: um tbody novo substitui o anterior
+    var tbodyNovo = docDeps.cloneNode(false);
+    docDeps.parentNode.replaceChild(tbodyNovo, docDeps);
+    docDeps = tbodyNovo;
+    var deps = dadosDeps();
+    var preenchidos = deps.filter(function (d) {
+      return (d.nome || '').trim() || (d.parente || '').trim() || (d.valor || '').trim();
+    });
+
+    if (!preenchidos.length) {
+      var tr = document.createElement('tr');
+      var td = document.createElement('td');
+      td.colSpan = 5;
+      td.style.textAlign = 'center';
+      td.style.color = '#777';
+      td.style.fontStyle = 'italic';
+      td.textContent = 'Sem dependentes. O contrato cobre o titular.';
+      tr.appendChild(td);
+      docDeps.appendChild(tr);
+    } else {
+      preenchidos.forEach(function (d, i) {
+        var tr2 = document.createElement('tr');
+        [[String(i + 1), 'cen'], [d.nome || '', ''], [d.parente || '', ''], ['Boleto', ''], [moedaBR(d.valor), 'dir']]
+          .forEach(function (par) {
+            var td2 = document.createElement('td');
+            td2.textContent = par[0];
+            if (par[1]) td2.className = par[1];
+            tr2.appendChild(td2);
+          });
+        docDeps.appendChild(tr2);
+      });
+    }
+
+    var totalLinhas = preenchidos.reduce(function (soma, d) {
+      var n = Number(soDigitos(d.valor)) / 100;
+      return soma + (isFinite(n) ? n : 0);
+    }, 0);
+    $('dep-total-linhas').textContent = 'R$ ' + totalLinhas.toLocaleString('pt-BR', {
+      minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+
+    var contagem = {};
+    preenchidos.forEach(function (d) {
+      var p = (d.parente || '').trim();
+      if (!p) return;
+      contagem[p] = (contagem[p] || 0) + 1;
+    });
+    var pares = Object.keys(contagem).map(function (k) { return contagem[k] + ' ' + k.toLowerCase(); });
+    $('dep-parentescos').textContent = pares.length ? pares.join(', ') : '—';
+
+    // data de assinatura
+    var dia = ($('dia').value || '').trim();
+    var mes = ($('mes').value || '').trim();
+    var ano = ($('ano').value || '').trim();
+    var cidadeAss = ($('cidadeAssinatura').value || '').trim() || 'Presidente Getúlio';
+    $('data-assinatura').textContent =
+      cidadeAss + '/SC, ' + (dia || '______') + ' de ' + (mes || '______________________________') +
+      ' de ' + (ano || '20____') + '.';
+
+    // assinaturas
+    $('assinatura-nome').textContent = (nome || '').trim() || '\u00a0';
+    $('assinatura-cpf').textContent = (cpf || '').trim() || '—';
+
+    ajustarFolhas();
+    salvar();
+  }
+
+  /* ---------- régua das páginas: mostra exatamente onde o papel corta ---------- */
+
+  var alturaFolha = 0;   // em px, altura útil da página A4 (275mm)
+
+  function medirAlturaFolha() {
+    var papel = $('folha-1');
+    if (papel && papel.offsetHeight > 200) {
+      alturaFolha = Math.round(papel.offsetHeight);
+      return alturaFolha;
+    }
+    var sonda = document.createElement('div');
+    sonda.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;width:1px;height:275mm';
+    document.body.appendChild(sonda);
+    alturaFolha = Math.round(sonda.getBoundingClientRect().height);
+    sonda.remove();
+    return alturaFolha;
+  }
+
+  function alturaConteudo(folha) {
+    var caixa = folha.querySelector('.moldura') || folha;
+    // scrollHeight não se engana nem com a escala da prévia nem com a fonte
+    var pxmm = 96 / 25.4;
+    return Math.round(caixa.scrollHeight / pxmm * 10) / 10 * pxmm;
+  }
+
+  function escalarPrevia() {
+    var caixa = $('caixa-doc');
+    var area = document.querySelector('.previa-area');
+    if (!caixa || !area) return;
+    caixa.style.transform = 'none';
+    caixa.style.marginBottom = '0';
+    var larguraPapel = caixa.getBoundingClientRect().width;
+    var cs = getComputedStyle(area);
+    var disponivel = area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (!larguraPapel || !disponivel) return;
+    var fator = Math.min(1, (disponivel - 2) / larguraPapel);
+    if (fator < 0.999) {
+      caixa.style.transform = 'scale(' + fator.toFixed(4) + ')';
+      // compensa o espaço vazio que a escala deixa embaixo
+      caixa.style.marginBottom = (-(1 - fator) * caixa.getBoundingClientRect().height) + 'px';
+    }
+  }
+
+  /*
+    Ajusta o que vai em cada folha.
+    Regra: a folha 1 mostra o cabeçalho, o quadro do contratante e a lista de
+    dependentes; as cláusulas seguem na ordem até o papel acabar. O que não couber
+    na 1ª é empurrado para o começo da 2ª. Se nem a 2ª der conta, avisa.
+  */
+  // espaço livre em milímetros de papel (a prévia pode estar escalada)
+  function espacoLivre(folha) {
+    var caixa = folha.querySelector('.moldura');
+    if (!caixa) return 0;
+    var pxmm = 96 / 25.4;
+    var escala = caixa.getBoundingClientRect().height / caixa.offsetHeight || 1;
+    var filhos = Array.prototype.slice.call(caixa.children);
+    var ultimo = filhos[filhos.length - 1];
+    var topoCaixa = caixa.getBoundingClientRect().top;
+    var usado = ultimo ? (ultimo.getBoundingClientRect().bottom - topoCaixa) / escala : 0;
+    return canvas() - usado - 2;
+
+    function canvas() { return caixa.offsetHeight; }
+  }
+
+  // desmancha um ajuste anterior: devolve todos os blocos para a ordem original
+  function restaurarOrdem() {
+    var f1 = $('folha-1');
+    var caixa1 = f1.querySelector('.moldura');
+    if (!$('ancora-folha-2')) return caixa1;
+    // o que foi empurrado para a 2ª volta para a 1ª, na ordem original
+    var f2 = $('folha-2');
+    var caixa2 = f2.querySelector('.moldura');
+    var movidos = Array.prototype.slice.call(document.querySelectorAll('.movido'));
+    movidos.forEach(function (el) {
+      el.classList.remove('movido');
+      if (caixa2 && el.parentNode === caixa2) caixa2.removeChild(el);
+      caixa1.appendChild(el);
+      el.style.display = '';
+    });
+    return caixa1;
+  }
+
+  function ajustarFolhas() {
+    escalarPrevia();
+    if (!alturaFolha) medirAlturaFolha();
+
+    var f1 = $('folha-1');
+    var f2 = $('folha-2');
+    if (!f1 || !f2) return;
+
+    var caixa1 = restaurarOrdem();
+    var caixa2 = f2.querySelector('.moldura');
+    var aviso = $('aviso-cheio');
+    if (aviso) aviso.classList.remove('ativo');
+
+    // 1ª folha: empurra para a 2ª o que passou do papel
+    var guarda = 0;
+    var movidos = 0;
+    while (espacoLivre(f1) < 0 && guarda < 40) {
+      var filhos1 = Array.prototype.slice.call(caixa1.children).filter(function (el) {
+        return !el.classList.contains('fim-folha') && !el.classList.contains('rodape-doc');
+      });
+      // move o último bloco que ainda pode sair da 1ª (nunca o cabeçalho nem a tabela principal)
+      var candidato = null;
+      for (var i = filhos1.length - 1; i >= 0; i--) {
+        var el = filhos1[i];
+        if (el.id === 'ancora-folha-2' || el.querySelector && el.querySelector('#titulo-deps')) continue;
+        if (el.classList.contains('clausula') || el.tagName === 'P') { candidato = el; break; }
+      }
+      if (!candidato) break;
+      candidato.classList.add('movido');
+      var primeiro = caixa2.querySelector('h1');
+      if (primeiro && primeiro.parentNode === caixa2) {
+        caixa2.insertBefore(candidato, primeiro.nextElementSibling ? (caixa2.querySelector('.doc-sub') || primeiro).nextSibling : null);
+      } else {
+        caixa2.appendChild(candidato);
+      }
+      movidos++;
+      guarda++;
+    }
+
+    // 2ª folha: se ainda não couber, avisa
+    var passou2 = espacoLivre(f2) < 0;
+    if (aviso) aviso.classList.toggle('ativo', passou2);
+
+    var paginas = 2;
+    var avisoPag = $('paginas-info');
+    if (avisoPag) avisoPag.textContent = paginas + ' páginas A4';
+
+    var rot = $('doc').querySelectorAll('[data-pagina]');
+    Array.prototype.forEach.call(rot, function (el) {
+      el.textContent = 'Página ' + el.getAttribute('data-pagina') + ' de ' + paginas;
+    });
+
+    window.__reflow = {
+      espaco1mm: Math.round(espacoLivre(f1) / (96 / 25.4)),
+      espaco2mm: Math.round(espacoLivre(f2) / (96 / 25.4)),
+      movidos: movidos
+    };
+  }
+
+  /* ---------- validação e contagem ---------- */  /* ---------- validação e contagem ---------- */
+
+  function validar() {
+    var campos = [
+      ['nome', function (v) { return (v || '').trim().length >= 3; }, 'Escreva o nome completo do contratante.'],
+      ['cpf', function (v) { return !v || cpfValido(v); }, 'CPF inválido. Confira os 11 números.'],
+      ['nascimento', function (v) { return !v || dataValida(v); }, 'Data inválida. Use dd/mm/aaaa.'],
+      ['telefone', function (v) { return !v || soDigitos(v).length === 10 || soDigitos(v).length === 11; }, 'Telefone incompleto.'],
+      ['valor', function (v) { return !v || Number(soDigitos(v)) > 0; }, 'Informe o valor mensal.']
+    ];
+    var preenchidos = 0, problemas = [];
+    campos.forEach(function (c) {
+      var el = $(c[0]);
+      var v = el.value;
+      var ok = c[1](v);
+      el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      var small = el.parentNode.querySelector('small.aviso');
+      if (!ok) {
+        problemas.push({ campo: c[0], texto: c[2], vazio: !(v || '').trim() });
+      }
+      if (!ok && !small) {
+        small = document.createElement('small');
+        small.className = 'aviso';
+        small.textContent = c[2];
+        el.parentNode.appendChild(small);
+      } else if (ok && small) {
+        small.remove();
+      }
+    });
+
+    // progresso: campos importantes preenchidos
+    var importantes = ['nome', 'cpf', 'rg', 'nascimento', 'estadoCivil', 'rua', 'numero', 'bairro',
+      'cidade', 'uf', 'telefone', 'profissao', 'trabalho', 'valor'];
+    preenchidos = importantes.filter(function (id) { return ($(id).value || '').trim(); }).length;
+    var contador = $('contador-campos');
+    contador.textContent = preenchidos + ' de ' + importantes.length;
+    contador.classList.toggle('ok', preenchidos === importantes.length);
+
+    return problemas;
+  }
+
+  /* ---------- conferência antes de imprimir ---------- */
+
+  function aviso(titulo, itens, botoes) {
+    var fundo = document.createElement('div');
+    fundo.className = 'fundo-aviso';
+    fundo.innerHTML =
+      '<div class="caixa-aviso" role="alertdialog" aria-modal="true" aria-labelledby="aviso-titulo">' +
+      '<h3 id="aviso-titulo"></h3><ul class="lista-aviso"></ul><div class="acoes-aviso"></div></div>';
+    fundo.querySelector('#aviso-titulo').textContent = titulo;
+    var listaItens = fundo.querySelector('.lista-aviso');
+    itens.forEach(function (it) {
+      var li = document.createElement('li');
+      li.textContent = it.texto;
+      if (it.campo) {
+        li.className = 'clicavel';
+        li.setAttribute('tabindex', '0');
+        li.setAttribute('role', 'button');
+        var ir = function () { fechar(); focar(it.campo); };
+        li.addEventListener('click', ir);
+        li.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ir(); }
+        });
+      } else {
+        li.className = 'leve';
+      }
+      listaItens.appendChild(li);
+    });
+    var acoes = fundo.querySelector('.acoes-aviso');
+    (botoes || []).forEach(function (b) {
+      var bt = document.createElement('button');
+      bt.type = 'button';
+      bt.className = 'btn ' + (b.classe || '');
+      bt.textContent = b.rotulo;
+      bt.addEventListener('click', function () { fechar(); b.acao(); });
+      acoes.appendChild(bt);
+    });
+    function fechar() {
+      document.removeEventListener('keydown', esc);
+      fundo.remove();
+    }
+    function esc(e) { if (e.key === 'Escape') fechar(); }
+    document.addEventListener('keydown', esc);
+    fundo.addEventListener('click', function (e) { if (e.target === fundo) fechar(); });
+    document.body.appendChild(fundo);
+    var primeiro = acoes.querySelector('.btn');
+    if (primeiro) primeiro.focus();
+  }
+
+  /* ---------- memória local ---------- */
+
+  function salvar() {
+    try {
+      var dados = {};
+      ['nome', 'cpf', 'rg', 'nascimento', 'estadoCivil', 'rua', 'numero', 'bairro', 'referencia',
+        'cidade', 'uf', 'telefone', 'profissao', 'trabalho', 'valor', 'cidadeAssinatura',
+        'dia', 'mes', 'ano'].forEach(function (id) { dados[id] = $(id).value; });
+      dados.deps = dadosDeps();
+      localStorage.setItem(CHAVE, JSON.stringify(dados));
+    } catch (e) { /* modo privado: segue sem salvar */ }
+  }
+
+  function carregar() {
+    var bruto = null;
+    try { bruto = localStorage.getItem(CHAVE); } catch (e) { return false; }
+    if (!bruto) return false;
+    var dados;
+    try { dados = JSON.parse(bruto); } catch (e) { return false; }
+    ['nome', 'cpf', 'rg', 'nascimento', 'estadoCivil', 'rua', 'numero', 'bairro', 'referencia',
+      'cidade', 'uf', 'telefone', 'profissao', 'trabalho', 'valor', 'cidadeAssinatura',
+      'dia', 'mes', 'ano'].forEach(function (id) {
+      if (typeof dados[id] === 'string') $(id).value = dados[id];
+    });
+    if (Array.isArray(dados.deps) && dados.deps.length) {
+      // as linhas carregadas substituem a linha inicial vazia
+      document.getElementById('dep-lista').textContent = '';
+      dados.deps.forEach(function (d) { adicionarDep(d, false); });
+      renumerar();
+    }
+    return true;
+  }
+
+  function limpar() {
+    ['nome', 'cpf', 'rg', 'nascimento', 'estadoCivil', 'rua', 'numero', 'bairro', 'referencia',
+      'cidade', 'uf', 'telefone', 'profissao', 'trabalho', 'valor', 'cidadeAssinatura',
+      'dia', 'mes', 'ano'].forEach(function (id) {
+      var el = $(id);
+      el.value = '';
+      el.setAttribute('aria-invalid', 'false');
+      var aviso = el.parentNode.querySelector('small.aviso');
+      if (aviso) aviso.remove();
+    });
+    lista.textContent = '';   // as linhas vivem dentro de #dep-lista
+    adicionarDep(null, false);   // volta com uma linha vazia, como na primeira visita
+    renumerar();
+    atualizar();
+    validar();
+    try { localStorage.removeItem(CHAVE); } catch (e) {}
+    $('nome').focus();
+  }
+
+  /* ---------- eventos ---------- */
+
+  // máscaras
+  $('cpf').addEventListener('input', function () {
+    var pos = this.selectionStart, antes = this.value.length;
+    this.value = mascaraCPF(this.value);
+    if (pos === antes) this.setSelectionRange(this.value.length, this.value.length);
+  });
+  $('nascimento').addEventListener('input', function () {
+    var p = this.selectionStart === this.value.length;
+    this.value = mascaraData(this.value);
+    if (p) this.setSelectionRange(this.value.length, this.value.length);
+  });
+  $('telefone').addEventListener('input', function () {
+    var p = this.selectionStart === this.value.length;
+    this.value = mascaraFone(this.value);
+    if (p) this.setSelectionRange(this.value.length, this.value.length);
+  });
+  $('valor').addEventListener('input', function () {
+    this.value = mascaraMoeda(this.value);
+  });
+  $('uf').addEventListener('input', function () {
+    this.value = this.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 2);
+  });
+  $('dia').addEventListener('input', function () {
+    this.value = soDigitos(this.value).slice(0, 2);
+  });
+  $('ano').addEventListener('input', function () {
+    this.value = soDigitos(this.value).slice(0, 4);
+  });
+
+  // formulário inteiro
+  document.addEventListener('input', function (ev) {
+    if (ev.target.closest && ev.target.closest('.dep-linha')) {
+      atualizar();
+      return;
+    }
+    atualizar();
+    validar();
+  });
+
+  // dependentes
+  $('btn-dep-mais').addEventListener('click', function () {
+    var linha = adicionarDep(null, true);
+    atualizar();
+    if (linha) {
+      var campoNome = linha.querySelector('.dep-nome');
+      if (window.matchMedia('(min-width: 900px)').matches) campoNome.focus();
+    }
+  });
+
+  $('btn-dep-menos').addEventListener('click', function () {
+    var todas = linhas();
+    if (todas.length) removerDep(todas[todas.length - 1]);
+  });
+
+  lista.addEventListener('input', function (ev) {
+    if (ev.target.classList.contains('dep-valor')) {
+      ev.target.value = mascaraMoeda(ev.target.value);
+    }
+  });
+
+  lista.addEventListener('click', function (ev) {
+    var botao = ev.target.closest('.dep-rm');
+    if (botao) removerDep(botao.closest('.dep-linha'));
+  });
+
+  lista.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return;
+    if (!ev.target.classList.contains('dep-nome')) return;
+    ev.preventDefault();
+    var todas = linhas();
+    if (todas.indexOf(ev.target.closest('.dep-linha')) === todas.length - 1) {
+      $('btn-dep-mais').click();
+    } else {
+      var proxima = todas[todas.indexOf(ev.target.closest('.dep-linha')) + 1];
+      proxima.querySelector('.dep-nome').focus();
+    }
+  });
+
+  function imprimir() {
+    var problemas = validar();
+    var vazios = problemas.filter(function (p) { return p.vazio; });
+    var errados = problemas.filter(function (p) { return !p.vazio; });
+
+    if (errados.length) {
+      aviso('Confira antes de imprimir', errados.map(function (p) {
+        return { texto: p.texto, campo: p.campo };
+      }), [{ rotulo: 'Voltar e corrigir', classe: 'btn-forte', acao: function () { focar(errados[0].campo); } }]);
+      return;
+    }
+
+    if (vazios.length) {
+      var itens = vazios.map(function (p) { return { texto: p.texto, campo: p.campo }; });
+      itens.push({ texto: 'O documento sai com traços nos campos em branco, do jeito que o modelo original tem.' });
+      aviso('Ainda falta preencher', itens, [
+        { rotulo: 'Voltar e preencher', classe: 'btn-forte', acao: function () { focar(vazios[0].campo); } },
+        { rotulo: 'Imprimir assim mesmo', acao: function () { atualizar(); window.print(); } }
+      ]);
+      return;
+    }
+
+    atualizar();
+    window.print();
+  }
+
+  $('btn-imprimir').addEventListener('click', imprimir);
+  document.querySelector('[data-acao="imprimir"]').addEventListener('click', imprimir);
+
+  [$('btn-limpar'), $('btn-limpar-2')].forEach(function (b) {
+    b.addEventListener('click', function () {
+      aviso('Começar outro contrato?', [
+        { texto: 'Todos os campos preenchidos agora serão apagados.', campo: null },
+        { texto: 'Se for o mesmo titular, não precisa limpar: basta editar e imprimir de novo.' }
+      ], [
+        { rotulo: 'Cancelar', classe: 'btn-forte', acao: function () {} },
+        { rotulo: 'Apagar tudo', classe: 'btn-perigo', acao: limpar }
+      ]);
+    });
+  });
+
+  // atalhos
+  document.addEventListener('keydown', function (ev) {
+    if (ev.ctrlKey && ev.shiftKey && (ev.key === 'D' || ev.key === 'd')) {
+      ev.preventDefault();
+      $('btn-dep-mais').click();
+    }
+  });
+
+  /* ---------- início ---------- */
+
+  var hoje = new Date();
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
+    'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+  if (!carregar()) {
+    $('cidade').value = 'Presidente Getúlio';
+    $('uf').value = 'SC';
+    $('cidadeAssinatura').value = 'Presidente Getúlio';
+    $('dia').value = String(hoje.getDate()).padStart(2, '0');
+    $('mes').value = MESES[hoje.getMonth()];
+    $('ano').value = String(hoje.getFullYear());
+    lista.textContent = '';
+  }
+
+  // garante sempre uma linha visível para digitar o primeiro dependente
+  if (!linhas().length) adicionarDep(null, false);
+  renumerar();
+
+  atualizar();
+  validar();
+  setTimeout(ajustarFolhas, 60);
+  window.addEventListener('resize', function () { ajustarFolhas(); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { escalarPrevia(); }).observe(document.querySelector('.previa-area'));
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarFolhas);
+})();
+</script>
+
+<style media="print">
+  /*
+    No papel a mesma diagramação da prévia vale, mas sem moldura nem folhas fixas:
+    o A4 tem 271mm de altura útil (297 - 14 - 12 de margem) e a prévia usa a mesma
+    largura útil (180mm) e o mesmo tamanho de letra. Então o papel corta onde a
+    régua da prévia mostra, e o contrato ocupa quantas páginas precisar.
+  */
+  @page{ size:A4; margin:14mm 15mm 12mm; }
+  html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+  .barra-superior,.painel:not(.previa-lateral),.linha-botoes,.faixa,.no-print,.fundo-aviso,
+  .marca-folha,.linha-pagina,.titulo-impressao{display:none!important}
+  .quadro{display:block;max-width:none;padding:0;margin:0;grid-template-columns:none}
+  .previa-lateral,.previa-area{
+    position:static;border:0;box-shadow:none;border-radius:0;background:none;
+    max-height:none;height:auto;overflow:visible;display:block;padding:0
+  }
+  #caixa-doc{transform:none!important;width:180mm!important;height:auto!important;margin:0!important}
+  .previa-area{display:block!important}
+  #doc{zoom:1!important;width:180mm!important;min-width:0!important}
+  .contrato-folhas{box-shadow:none;border-radius:0;width:180mm;max-width:none;margin:0;min-height:0!important;
+    padding:0;font-size:9.4pt;line-height:1.24}
+  .folha{
+    box-sizing:border-box;width:180mm!important;height:auto!important;max-height:none!important;
+    min-height:0!important;margin:0!important;padding:0!important;box-shadow:none!important;
+    border-radius:0;overflow:visible!important;position:static!important;
+    break-inside:auto;page-break-inside:auto;display:block!important
+  }
+  .folha + .folha{break-before:page;page-break-before:always}
+  .folha[hidden]{display:none!important}
+  .folha > .moldura{position:static!important;inset:auto!important;overflow:visible!important}
+  .tabela-deps,.quadro-contratante,.assinaturas,.caixa-pagamento{break-inside:avoid;page-break-inside:avoid}
+  tr,td,th{break-inside:avoid;page-break-inside:avoid}
+  .contrato-folhas p,.contrato-folhas .clausula{orphans:3;widows:3}
+  .contrato-folhas a{color:inherit;text-decoration:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+</style>
+</body>
+</html>
