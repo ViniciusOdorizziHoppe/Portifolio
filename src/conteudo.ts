@@ -76,8 +76,8 @@ export const SERVICOS: Servico[] = [
       'Deploy incluído, com o site no ar e link para compartilhar',
     ],
     prova:
-      'Prova real: Acha Região, marketplace do comércio do Alto Vale que já está no ar.',
-    provaLink: 'https://acha-regiao-qp7x.vercel.app',
+      'Prova real: o site da Le Blanc Odontologia, em Ibirama, feito com as fotos da própria clínica e no ar.',
+    provaLink: '/leblanc/',
     cta: 'Olá, Vinícius! Quero um orçamento para um site ou landing page.',
   },
   {
@@ -125,7 +125,7 @@ export const TRAJETORIA: Etapa[] = [
     ano: '2026',
     titulo: 'Produtos próprios no ar',
     texto:
-      'Acha Região, Odorizzi AI e este portfólio saem do rascunho: marca, interface, backend e deploy feitos por mim, do começo ao fim.',
+      'O site da Le Blanc, o Odorizzi AI e este portfólio saem do rascunho: marca, interface, backend e deploy feitos por mim, do começo ao fim.',
   },
   {
     ano: '2025',
@@ -157,20 +157,20 @@ export type Projeto = {
   novo?: boolean
 }
 
-export const TITULO_PROJETOS = 'Seis coisas que construí e estão no mundo.'
+export const TITULO_PROJETOS = 'Cinco coisas que construí e estão no mundo.'
 
 export const PROJETOS: Projeto[] = [
   {
     numero: '01',
-    nome: 'Acha Região',
-    papel: 'Marketplace local · fundador',
+    nome: 'Le Blanc Odontologia',
+    papel: 'Site para clínica · Ibirama, SC',
     resumo:
-      'Marketplace do comércio local do Alto Vale. O app começa vazio, sem dado falso: cresce na medida em que o comércio entra, com QR code no balcão e compartilhamento no WhatsApp.',
-    stack: ['JavaScript', 'Express', 'Render', 'Vercel'],
+      'Página de clínica odontológica feita com as fotos do próprio consultório. Sou o autor: interface, conteúdo, fotos tratadas e o site no ar num endereço próprio, servindo de demonstração para a clínica.',
+    stack: ['HTML', 'CSS', 'JavaScript', 'Vercel'],
     status: 'no-ar',
-    statusTexto: 'No ar',
-    link: 'https://acha-regiao-qp7x.vercel.app',
-    imagem: '/projetos/acha-regiao.jpg',
+    statusTexto: 'Demonstração no ar',
+    link: '/leblanc/',
+    imagem: '/projetos/le-blanc.jpg',
   },
   {
     numero: '02',
