@@ -1,89 +1,56 @@
-// Relatório de cliques da página /achadinho: quantas vezes cada oferta foi aberta,
-// por origem (site, wa, oferta) e por dia. Ponte para a VPS, mesma ideia do /api/ofertas.
+// Relatório de cliques e painel do grupo, lendo do Neon (ADR-002 rev.2).
 //
-// Entrada no grupo do WhatsApp é contada pelo /entrar com um id numérico fixo
-// (GRUPO_ID), porque o contador da VPS descarta id de texto. Aqui esse id volta
-// a aparecer com nome legível e separado no topo da resposta.
-const BASE = process.env.OFERTAS_API || 'http://185.115.161.188:8184';
+// Era ponte para a VPS e devolvia 502. Agora lê o banco. Contrato de resposta
+// preservado, porque /cliques e /grupo/painel.js já consomem assim:
+//
+//   GET /api/cliques?dias=7        -> { total_geral, cliques:[{id,nome,total,origem,dias}], grupo:{...} }
+//   GET /api/cliques?serie=1&dias=365 -> { serie:[{d,wa,total}] }
+//   GET /api/cliques?membros=1     -> { membros:{ 'AAAA-MM-DD': n } }
+//   POST /api/cliques?membros=1&dia=...&n=... -> { ok, dia, n }
+//
+// Entrada no grupo usa o id numérico fixo GRUPO_ID (o contador histórico só
+// aceitava número); aqui ele volta a aparecer com nome legível e separado no
+// topo, e entra na série como origem 'wa'.
+import { lerCliques, lerMembros, gravarMembros } from './_ofertas-db.js';
+
 const GRUPO_ID = process.env.GRUPO_ID || '1000000000001';
 const NOME_GRUPO = 'Entradas no grupo (WhatsApp)';
 
 export default async function handler(req, res) {
-  const dias = Math.max(1, Math.min(90, Number(req.query.dias) || 7));
-
-  // ?serie=1 devolve o agregado por dia (painel grupo × cliques) em vez do
-  // relatório por oferta. Mesma função, pra não criar outra rota.
-  if (req.query.serie) {
-    try {
-      const rs = await fetch(`${BASE}/api/cliques-dia?dias=${Math.min(365, Math.max(1, Number(req.query.dias) || 90))}`, {
-        headers: { 'user-agent': 'hermes-painel-grupo/1.0' },
-        signal: AbortSignal.timeout(12000),
-      });
-      const textoSerie = await rs.text();
-      res.statusCode = rs.status;
-      res.setHeader('content-type', 'application/json; charset=utf-8');
-      res.setHeader('cache-control', 'no-store');
-      return res.end(textoSerie);
-    } catch (e) {
-      res.statusCode = 502;
-      res.setHeader('content-type', 'application/json; charset=utf-8');
-      return res.end(JSON.stringify({
-        erro: 'não consegui falar com a VPS agora',
-        detalhe: String((e && e.message) || e),
-      }));
-    }
-  }
-
-  // ?membros=1 → membros do grupo por dia (o Vercel deste projeto já está no
-  // limite de 12 funções, então essa rota mora aqui em vez de um arquivo novo).
-  if (req.query.membros) {
-    const dia = String(req.query.dia || '').replace(/[^0-9-]/g, '').slice(0, 10);
-    const n = Number(req.query.n);
-    const escrevendo = req.method === 'POST' && /^\d{4}-\d{2}-\d{2}$/.test(dia) && isFinite(n) && n >= 0;
-    const alvo = `${BASE}/api/membros${escrevendo ? `?dia=${dia}&n=${Math.round(n)}` : ''}`;
-    try {
-      const rm = await fetch(alvo, {
-        method: escrevendo ? 'POST' : 'GET',
-        headers: { 'user-agent': 'hermes-painel-grupo/1.0' },
-        signal: AbortSignal.timeout(10000),
-      });
-      const textoM = await rm.text();
-      res.statusCode = rm.status;
-      res.setHeader('content-type', 'application/json; charset=utf-8');
-      res.setHeader('cache-control', 'no-store');
-      return res.end(textoM);
-    } catch (e) {
-      res.statusCode = 502;
-      res.setHeader('content-type', 'application/json; charset=utf-8');
-      return res.end(JSON.stringify({
-        erro: 'não consegui falar com a VPS agora',
-        detalhe: String((e && e.message) || e),
-      }));
-    }
-  }
+  res.setHeader('content-type', 'application/json; charset=utf-8');
+  res.setHeader('cache-control', 'no-store');
 
   try {
-    const r = await fetch(`${BASE}/api/cliques?dias=${dias}`, {
-      headers: { 'user-agent': 'hermes-cliques/1.0' },
-      signal: AbortSignal.timeout(12000),
-    });
-    const texto = await r.text();
-
-    let corpo = null;
-    try {
-      corpo = JSON.parse(texto);
-    } catch (e) {
-      corpo = null;
+    // ── membros do grupo por dia ──
+    if (req.query.membros) {
+      if (req.method === 'POST') {
+        const dia = String(req.query.dia || '').replace(/[^0-9-]/g, '').slice(0, 10);
+        const n = Number(req.query.n);
+        const ok = /^\d{4}-\d{2}-\d{2}$/.test(dia) && Number.isFinite(n) && n >= 0;
+        if (!ok) {
+          res.statusCode = 400;
+          return res.end(JSON.stringify({ erro: 'dia (AAAA-MM-DD) ou n invalido' }));
+        }
+        const salvo = await gravarMembros(dia, n);
+        return res.end(JSON.stringify(salvo));
+      }
+      const membros = await lerMembros();
+      return res.end(JSON.stringify({ membros }));
     }
 
-    res.statusCode = r.status;
-    res.setHeader('content-type', 'application/json; charset=utf-8');
-    res.setHeader('cache-control', 'no-store');
+    // ── série por dia (painel grupo × cliques) ──
+    if (req.query.serie) {
+      const diasSerie = Math.max(1, Math.min(365, Number(req.query.dias) || 90));
+      const dados = await lerCliques(diasSerie);
+      return res.end(JSON.stringify({ serie: dados.serie, total_geral: dados.total_geral }));
+    }
 
-    if (!corpo || !Array.isArray(corpo.cliques)) return res.end(texto);
+    // ── relatório por oferta ──
+    const dias = Math.max(1, Math.min(90, Number(req.query.dias) || 7));
+    const dados = await lerCliques(dias);
 
     let grupo = null;
-    const cliques = corpo.cliques.map((c) => {
+    const cliques = dados.cliques.map((c) => {
       if (String(c.id) === GRUPO_ID) {
         grupo = c;
         return { ...c, nome: NOME_GRUPO, tipo: 'grupo' };
@@ -97,18 +64,23 @@ export default async function handler(req, res) {
       return (b.total || 0) - (a.total || 0);
     });
 
-    corpo.cliques = cliques;
-    corpo.grupo = grupo
-      ? { total: grupo.total, origem: grupo.origem || {}, dias: grupo.dias || {} }
-      : { total: 0, origem: {}, dias: {} };
-
-    return res.end(JSON.stringify(corpo));
-  } catch (e) {
-    res.statusCode = 502;
-    res.setHeader('content-type', 'application/json; charset=utf-8');
     return res.end(JSON.stringify({
-      erro: 'não consegui falar com a VPS agora',
-      detalhe: String((e && e.message) || e),
+      total_geral: dados.total_geral,
+      cliques,
+      grupo: grupo
+        ? { total: grupo.total, origem: grupo.origem || {}, dias: grupo.dias || {} }
+        : { total: 0, origem: {}, dias: {} },
+    }));
+  } catch (e) {
+    const msg = String((e && e.message) || e);
+    res.statusCode = 503;
+    return res.end(JSON.stringify({
+      erro: /DATABASE_URL/.test(msg) ? 'banco nao configurado' : 'nao consegui ler os cliques agora',
+      detalhe: msg.slice(0, 200),
+      total_geral: 0,
+      cliques: [],
+      serie: [],
+      membros: {},
     }));
   }
 }

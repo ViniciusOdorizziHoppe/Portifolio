@@ -1,38 +1,63 @@
-// Ponte para a API da VPS (a página é https e a API é http, então não dá para
-// chamar direto do navegador: mixed content + CORS). Aqui roda no servidor.
+// Vitrine de ofertas, servida pelo Neon (ADR-002 rev.2).
 //
-// ?fonte=vitrine -> /api/vitrine na VPS: lista curada (moda + comissão alta),
-//                   gerada todo dia pelo robô em /opt/ofertas.
-// sem fonte      -> /api/ofertas-hoje, o catálogo aprovado do tg-bot.
-const BASE = process.env.OFERTAS_API || 'http://185.115.161.188:8184';
+// Antes esta rota era uma ponte HTTP para a VPS 185.115.161.188, que está
+// desligada: cada visita esperava ~11s e recebia 502. Agora a fonte de verdade
+// é o banco.
+//
+// Contrato de resposta preservado, porque a página /oferta já consome assim:
+//   { itens: [...], total: n }
+// A tradução da linha do banco para o formato da página fica em _ofertas-db.
+//
+// Cache curto na borda: 120s, com stale-while-revalidate. É o que faz a vitrine
+// parecer 24/7 sem cron minuto a minuto (ADR seção 2).
+import { lerVitrine, contarAtivas, paraVitrine, buscarOferta } from './_ofertas-db.js';
 
 export default async function handler(req, res) {
   const linkId = String(req.query.link || '').trim();
-  const n = Math.max(1, Math.min(400, Number(req.query.n) || 60));
   const fonte = String(req.query.fonte || '').trim();
+  const n = Math.max(1, Math.min(400, Number(req.query.n) || 60));
 
-  let alvo;
-  if (linkId) alvo = `${BASE}/api/link?id=${encodeURIComponent(linkId)}`;
-  else if (fonte === 'vitrine') alvo = `${BASE}/api/vitrine`;
-  else alvo = `${BASE}/api/ofertas-hoje?n=${n}`;
+  res.setHeader('content-type', 'application/json; charset=utf-8');
 
   try {
-    const r = await fetch(alvo, {
-      headers: { 'user-agent': 'hermes-ofertas/1.0' },
-      signal: AbortSignal.timeout(15000),
-    });
-    const corpo = await r.text();
-    res.statusCode = r.status;
-    res.setHeader('content-type', 'application/json; charset=utf-8');
-    // preço muda; 5 min de cache na borda é o suficiente
-    res.setHeader('cache-control', linkId ? 'no-store' : 's-maxage=300, stale-while-revalidate=600');
-    return res.end(corpo);
+    // ?link=<id>: a página pede uma oferta específica pelo id
+    if (linkId) {
+      const linha = await buscarOferta(linkId);
+      res.setHeader('cache-control', 'no-store');
+      if (!linha) {
+        res.statusCode = 404;
+        return res.end(JSON.stringify({ erro: 'oferta nao encontrada', id: linkId }));
+      }
+      return res.end(JSON.stringify({ item: paraVitrine(linha), link: linha.link_afiliado }));
+    }
+
+    const linhas = await lerVitrine();
+    let itens = linhas.map(paraVitrine);
+
+    // ?n= limitava o catálogo do bot antigo; continua valendo como teto
+    if (itens.length > n) itens = itens.slice(0, n);
+
+    const total = await contarAtivas();
+
+    res.statusCode = 200;
+    res.setHeader(
+      'cache-control',
+      fonte === 'vitrine'
+        ? 'public, s-maxage=120, stale-while-revalidate=600'
+        : 'public, s-maxage=120, stale-while-revalidate=600',
+    );
+    return res.end(JSON.stringify({ itens, total, atualizado_em: new Date().toISOString() }));
   } catch (e) {
-    res.statusCode = 502;
-    res.setHeader('content-type', 'application/json; charset=utf-8');
+    const msg = String((e && e.message) || e);
+    // Banco vazio ou fora do ar NÃO pode travar a página (ADR seção 10, critério do QA).
+    // Devolve lista vazia com o erro explícito; a página mostra "sem ofertas hoje".
+    res.statusCode = 200;
+    res.setHeader('cache-control', 'no-store');
     return res.end(JSON.stringify({
-      erro: 'não consegui falar com a VPS agora',
-      detalhe: String((e && e.message) || e),
+      itens: [],
+      total: 0,
+      erro: /DATABASE_URL/.test(msg) ? 'vitrine sem banco configurado' : 'vitrine indisponivel agora',
+      detalhe: msg.slice(0, 200),
     }));
   }
 }
