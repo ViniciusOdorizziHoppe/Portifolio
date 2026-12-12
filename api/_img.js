@@ -1,10 +1,13 @@
-// Proxy da imagem do produto: o CDN da Shopee não manda CORS, então o
-// navegador não consegue baixar a foto para compartilhar no WhatsApp.
+// Proxy da imagem do produto: o CDN da Shopee nao manda CORS, entao o
+// navegador nao consegue baixar a foto para compartilhar no WhatsApp.
 // Aqui o download acontece no servidor e o arquivo sai na mesma origem.
+//
+// Arquivo privado (comeca com _), portanto nao conta no teto de 12 funcoes do
+// plano Hobby. E servido por /api/ofertas?img=<src>.
 const PERMITIDO = /^https:\/\/cf\.shopee\.com\.br\/file\/[A-Za-z0-9_.-]+$/;
 
-export default async function handler(req, res) {
-  const src = String(req.query.src || '');
+export default async function servirImagem(req, res) {
+  const src = String(req.query.img || req.query.src || '');
 
   if (!PERMITIDO.test(src)) {
     res.statusCode = 400;

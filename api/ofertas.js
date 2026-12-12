@@ -11,8 +11,15 @@
 // Cache curto na borda: 120s, com stale-while-revalidate. É o que faz a vitrine
 // parecer 24/7 sem cron minuto a minuto (ADR seção 2).
 import { lerVitrine, contarAtivas, paraVitrine, buscarOferta } from './_ofertas-db.js';
+import servirImagem from './_img.js';
 
 export default async function handler(req, res) {
+  // ?img=<src> serve a foto do produto pela nossa origem (mesma função para
+  // caber no limite de 12 funções do plano Hobby). /api/img continua igual.
+  // O rewrite /api/img?src=... cai aqui (a imagem do produto saiu de um arquivo
+  // próprio para caber no teto de 12 funções do plano Hobby).
+  if (req.query && (req.query.img || req.query.src)) return servirImagem(req, res);
+
   const linkId = String(req.query.link || '').trim();
   const fonte = String(req.query.fonte || '').trim();
   const n = Math.max(1, Math.min(400, Number(req.query.n) || 60));

@@ -144,7 +144,9 @@ async function ofertaNoBanco(id) {
 }
 
 export default async function handler(req, res) {
-  const id = String(req.query.id || '').replace(/\D/g, '');
+  // O ADR permite id que nao seja numerico (slug quando o item_id nao existe),
+  // entao so os caracteres perigosos saem. Filtrar \D apagava o id inteiro.
+  const id = String(req.query.id || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
   const origem = (String(req.query.o || 'site').replace(/[^a-zA-Z0-9]/g, '') || 'site').slice(0, 12);
   const pag = (String(req.query.p || 'achadinho').replace(/[^a-zA-Z0-9_-]/g, '') || 'achadinho').slice(0, 24);
   const doGrupo = origem === 'wa';
