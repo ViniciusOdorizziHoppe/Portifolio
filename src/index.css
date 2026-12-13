@@ -576,6 +576,14 @@ img {
 }
 
 /* ─── marquee de tecnologias ──────────────────────────────────── */
+/* trilha logo abaixo do hero (o hero antigo a posicionava por dentro) */
+.hero-trilha {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(26px, 4vh, 44px);
+  padding: 0 var(--gutter);
+}
+
 .marquee {
   position: relative;
   z-index: 2;
