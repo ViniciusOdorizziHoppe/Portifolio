@@ -10,7 +10,7 @@ import './HeroIA.css'
  * - `prefers-reduced-motion` e o desligamento manual do menu
  *   (`html[data-movimento='reduzido']`) param o canvas de verdade;
  * - canvas medido em 0x0 (grid min-width) reagenda a medição em vez de desenhar lixo;
- * - a faixa do rodapé carrega a data e as ações do hero antigo.
+ * - a faixa do rodapé repete a legenda da imagem que esta peça substitui.
  */
 
 type BrainNode = { x: number; y: number }
@@ -313,8 +313,11 @@ function CircuitLines() {
 }
 
 export default function HeroIA() {
+  // Esta peça é o banner da seção Sobre, não o hero do topo: o texto é
+  // decorativo (o H1 da página continua no hero) e a faixa de ações sai,
+  // porque os botões do hero ficam logo acima dela.
   return (
-    <section className="ai-hero" id="topo" aria-labelledby="ai-hero-title">
+    <div className="ai-hero" role="img" aria-labelledby="ai-hero-descricao">
       <BinaryRain />
       <div className="ai-hero__vignette" aria-hidden="true" />
       <CircuitLines />
@@ -332,11 +335,11 @@ export default function HeroIA() {
 
         <div className="ai-hero__main">
           <span className="ai-hero__kicker">TECNOLOGIA · AUTOMAÇÃO · INOVAÇÃO</span>
-          <h1 id="ai-hero-title" className="ai-hero__title">
+          <p id="ai-hero-descricao" className="ai-hero__title">
             <span className="ai-hero__title-conteudo">
               Engenheiro de <strong>IA</strong>
             </span>
-          </h1>
+          </p>
           <p className="ai-hero__subtitle">
             Desenvolvimento <i aria-hidden="true" /> Inteligência Artificial <i aria-hidden="true" /> Soluções Escaláveis
           </p>
@@ -356,28 +359,13 @@ export default function HeroIA() {
         <NeuralBrain />
       </div>
 
+      {/* mesma faixa da imagem antiga: data e assinatura, sem botões */}
       <footer className="ai-hero__footer">
         <span className="ai-hero__carimbo">
           IDENTIDADE VISUAL <b>·</b> 2026
         </span>
-        <div className="ai-hero__acoes">
-          <a
-            className="btn btn--primario ai-hero__acao"
-            href={CONTATO.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={ESTILO_BOTAO}
-          >
-            Entre em contato
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
-          <a className="btn btn--fantasma ai-hero__acao" href="#sobre" style={ESTILO_BOTAO}>
-            Sobre mim
-          </a>
-        </div>
+        <span className="ai-hero__carimbo ai-hero__assinatura">CONSTRUINDO O FUTURO COM IA</span>
       </footer>
-    </section>
+    </div>
   )
 }

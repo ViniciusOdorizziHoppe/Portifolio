@@ -867,28 +867,11 @@ img {
 }
 
 /* ─── faixa do banner ─────────────────────────────────────────── */
+/* a peça viva traz a própria moldura, a legenda e o canto arredondado */
 .faixa {
   margin-top: clamp(26px, 4vh, 40px);
-  border: 1px solid var(--borda);
-  border-radius: var(--r-card);
   overflow: hidden;
-  background: #000;
-}
-
-.faixa img {
-  width: 100%;
-  height: auto;
-}
-
-.faixa__pe {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
-  padding: 13px 16px;
-  border-top: 1px solid var(--borda);
-  background: var(--card);
+  border-radius: var(--r-card);
 }
 
 /* ─── serviços ────────────────────────────────────────────────── */

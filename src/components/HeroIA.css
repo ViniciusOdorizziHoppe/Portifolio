@@ -1,5 +1,5 @@
 /* ────────────────────────────────────────────────────────────────
-   Peça "Engenheiro de IA" (hero do site pessoal)
+   Peça "Engenheiro de IA" (banner da seção Sobre, no lugar de banner-ia.jpg)
    Todo seletor tem o prefixo .ai-hero porque index.css e este arquivo
    podem ser injetados em ordem diferente (global x import do componente).
    Cores: fundo #050506 (mesmo tom do site, sem faixa clara em volta),
@@ -15,12 +15,11 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  /* folga da nav em pílula e respiro lateral, como o hero antigo */
-  width: min(100% - 2 * clamp(14px, 3vw, 40px), 1440px);
-  min-height: 430px;
+  /* banner: largura cheia da coluna onde a imagem antiga ficava */
+  width: 100%;
+  min-height: 380px;
   overflow: hidden;
-  margin-top: 84px;
-  margin-inline: auto;
+  margin: 0;
   color: var(--ai-texto);
   background: var(--ai-fundo);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -82,7 +81,9 @@
 .ai-hero__content {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 2.45fr) minmax(0, 1.05fr);
+  /* lateral 19% / texto 57% / cérebro 24%: o texto precisa de ~470px
+     para as seis tecnologias caberem numa linha */
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 2.62fr) minmax(0, 1fr);
   align-items: center;
   flex: 1;
   gap: clamp(14px, 2.2vw, 38px);
@@ -272,6 +273,8 @@
   color: var(--ai-texto-2);
   font-size: 9px;
   letter-spacing: 0.02em;
+  /* só aparece quando a coluna central tem espaço para os seis com nome */
+  display: none;
 }
 
 .ai-hero__brain {
@@ -322,7 +325,7 @@
 
 /* a legenda "NEURAL NETWORK / ACTIVE" saiu: 7px e baixo contraste; o SVG já é aria-hidden */
 
-/* ── faixa do rodapé: data à esquerda, ações à direita ────────── */
+/* ── faixa do rodapé: data à esquerda, assinatura à direita ───── */
 .ai-hero__footer {
   position: relative;
   z-index: 2;
@@ -343,36 +346,29 @@
 
 .ai-hero__carimbo {
   white-space: nowrap;
+  margin: 0;
+}
+
+/* assinatura à direita, como na imagem que esta peça substitui */
+.ai-hero__assinatura {
+  text-align: right;
+}
+
+@media (max-width: 620px) {
+  .ai-hero__footer {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-hero__assinatura {
+    text-align: center;
+  }
 }
 
 .ai-hero__carimbo b {
   padding: 0 4px;
   color: #b6b6bd;
-}
-
-.ai-hero__acoes {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.ai-hero__acao.btn {
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 11px;
-  font-family: var(--fonte, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  /* a etapa de focus de index.css é só :focus-visible, então não sobrescreve isto */
-}
-
-.ai-hero__acao.btn:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.22);
 }
 
 @keyframes ai-circuit-flow {
@@ -404,41 +400,45 @@
   50% { opacity: 1; transform: scale(1.25); }
 }
 
-/* ── 1100px: a coluna lateral fica estreita demais ────────────── */
-@media (max-width: 1100px) {
+/* ── 1200px: a coluna lateral fica estreita demais ────────────── */
+@media (max-width: 1200px) {
   .ai-hero__content {
-    grid-template-columns: minmax(0, 0.78fr) minmax(0, 2.2fr) minmax(0, 0.9fr);
-    padding-inline: clamp(22px, 3.2vw, 44px);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2.15fr) minmax(0, 0.95fr);
+    padding-inline: clamp(20px, 3vw, 46px);
   }
+
+  .ai-hero__sidecopy { padding-left: 13px; }
 
   .ai-hero__sidecopy p {
     font-size: 10px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
   }
 
   .ai-hero__brain { max-width: 210px; }
-  .ai-hero__tech-item { min-width: 56px; padding-inline: 8px; }
-  .ai-hero__tech-name { display: none; }
+  .ai-hero__tech-item { min-width: 0; padding-inline: 7px; }
 }
 
-/* ── 980px: sem a coluna lateral ──────────────────────────────── */
-@media (max-width: 980px) {
+/* ── 960px: sem a coluna lateral, o texto ganha a largura dela ─── */
+@media (max-width: 960px) {
   .ai-hero__content {
-    grid-template-columns: minmax(0, 1fr) 170px;
-    gap: 18px;
-    padding-inline: 30px;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 16px;
+    padding-inline: 26px;
   }
 
   .ai-hero__sidecopy { display: none; }
-  .ai-hero__brain { max-width: 178px; }
-  .ai-hero__title { font-size: clamp(30px, 6.1cqi + 2px, 54px); }
+  .ai-hero__brain { max-width: 150px; }
+  .ai-hero__tech-stack { max-width: 100%; }
+  .ai-hero__tech-item { min-width: 0; padding-inline: 5px; }
+  .ai-hero__tech-name { display: inline; } /* aqui a coluna central tem 500px+ */
+  .ai-hero__title { font-size: clamp(26px, 6.4cqi + 2px, 46px); }
+  .ai-hero__subtitle { font-size: 10px; gap: 6px; }
 }
 
-/* ── 750px: sem espaço para o cérebro ao lado ─────────────────── */
-@media (max-width: 750px) {
+/* ── 640px: uma coluna só (o container já tem 600px ou menos) ─── */
+@media (max-width: 640px) {
   .ai-hero {
-    margin-top: 76px;
-    width: calc(100% - 2 * clamp(12px, 3vw, 22px));
+    min-height: 400px;
   }
 
   .ai-hero__content {
@@ -461,8 +461,8 @@
     font-size: 10.5px;
   }
 
-  .ai-hero__tech-stack { max-width: 340px; margin: 0 auto; }
-  .ai-hero__tech-item { min-width: 48px; padding-inline: 7px; }
+  .ai-hero__tech-stack { max-width: 320px; margin: 0 auto; }
+  .ai-hero__tech-item { min-width: 44px; padding-inline: 6px; }
   .ai-hero__tech-mark { width: 26px; height: 26px; font-size: 10px; }
   .ai-hero__tech-mark--5 { width: 32px; }
 
@@ -481,20 +481,14 @@
     text-align: center;
   }
 
-  .ai-hero__acoes { justify-content: center; }
   .ai-hero__circuit-set--left { display: none; }
 }
 
-/* ── 620px: full-bleed, sem border-radius ─────────────────────── */
+/* ── 620px: banner estreito, canto menor ──────────────────────── */
 @media (max-width: 620px) {
   .ai-hero {
-    min-height: 0;
-    width: 100%;
-    margin-inline: 0;
-    margin-top: 70px;
-    border-radius: 0;
-    border-left: 0;
-    border-right: 0;
+    min-height: 360px;
+    border-radius: 18px;
   }
 
   .ai-hero__content {
@@ -514,14 +508,6 @@
   .ai-hero__footer {
     font-size: 9px;
     letter-spacing: 0.14em;
-  }
-}
-
-/* ── 380px: dois botões não cabem lado a lado ─────────────────── */
-@media (max-width: 380px) {
-  .ai-hero__acao.btn {
-    flex: 1 1 100%;
-    min-height: 44px;
   }
 }
 

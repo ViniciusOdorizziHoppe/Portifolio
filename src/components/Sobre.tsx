@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { PROCESSO, SOBRE, TRAJETORIA } from '../conteudo'
 import { useRevelar } from '../movimento'
+import HeroIA from './HeroIA'
 
 const i = (n: number) => ({ '--i': n }) as CSSProperties
 
@@ -114,19 +115,9 @@ export default function Sobre() {
           ))}
         </div>
 
+        {/* banner com a peça viva, no lugar da imagem banner-ia.jpg */}
         <figure className="faixa">
-          <img
-            src="/banner-ia.jpg"
-            alt="Banner do Vinícius: Engenheiro de IA, construindo o futuro com IA, com um cérebro em malha de pontos"
-            width={2000}
-            height={744}
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption className="faixa__pe">
-            <span className="mono">Identidade visual · 2026</span>
-            <span className="mono">Construindo o futuro com IA</span>
-          </figcaption>
+          <HeroIA />
         </figure>
       </div>
     </section>

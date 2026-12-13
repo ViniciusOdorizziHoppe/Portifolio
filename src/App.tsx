@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import Contato from './components/Contato'
-import HeroIA from './components/HeroIA'
+import Hero from './components/Hero'
 import Marquee from './components/Marquee'
 import Menu from './components/Menu'
 import Projetos from './components/Projetos'
@@ -9,10 +9,10 @@ import Servicos from './components/Servicos'
 import Sobre from './components/Sobre'
 
 /**
- * Estrutura: nav em pílula → hero "Engenheiro de IA" + trilha de tecnologias
- * → sobre (retrato + como eu trabalho + banner) → serviços (3 cards com prova
- * real) → projetos (cards com tela real) → contato → rodapé.
- * O Hero antigo continua em components/Hero.tsx como rollback.
+ * Estrutura: nav em pílula → hero centralizado (+ trilha de tecnologias)
+ * → sobre (retrato + como eu trabalho + banner "Engenheiro de IA") →
+ * serviços (3 cards com prova real) → projetos (cards com tela real) →
+ * contato → rodapé.
  */
 export default function App() {
   // Link direto com #secao precisa rolar depois que o React monta a página.
@@ -28,7 +28,7 @@ export default function App() {
       <Menu />
 
       <main>
-        <HeroIA />
+        <Hero />
         <div className="hero-trilha">
           <Marquee />
         </div>
