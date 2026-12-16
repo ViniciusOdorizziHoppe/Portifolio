@@ -157,6 +157,14 @@
     {
       "source": "/contratos/",
       "destination": "/contratos/index.html"
+    },
+    {
+      "source": "/funerarialuzdivina",
+      "destination": "/funerarialuzdivina/index.html"
+    },
+    {
+      "source": "/funerarialuzdivina/",
+      "destination": "/funerarialuzdivina/index.html"
     }
   ],
   "headers": [
